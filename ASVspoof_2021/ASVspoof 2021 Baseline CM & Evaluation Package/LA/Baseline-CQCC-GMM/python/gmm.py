@@ -1,4 +1,4 @@
-from numpy import log, exp, infty, zeros_like, vstack, zeros, errstate, finfo, sqrt, floor, tile, concatenate, arange, meshgrid, ceil, linspace
+from numpy import log, exp, inf as infty, isfinite, zeros_like, vstack, zeros, errstate, finfo, sqrt, floor, tile, concatenate, arange, meshgrid, ceil, linspace
 from sklearn.mixture import GaussianMixture
 from CQCC.CQT_toolbox_2013.cqt import cqt
 from scipy.interpolate import interpn
@@ -59,31 +59,36 @@ def extract_cqcc(sig, fs, fmin, fmax, B=12, cf=19, d=16):
 
     CQcepstrum = dct(Ures_LogP_absCQT, type=2, axis=0, norm='ortho')
     CQcepstrum_temp = CQcepstrum[scoeff - 1:cf + 1, :]
-    deltas = cqccDeltas(CQcepstrum_temp.T).T
+    deltas = cqccDeltas(CQcepstrum_temp)
 
-    CQcc = concatenate([CQcepstrum_temp, deltas, cqccDeltas(deltas.T).T], axis=0)
+    CQcc = concatenate([CQcepstrum_temp, deltas, cqccDeltas(deltas)], axis=0)
 
-    return CQcc.T
+    return CQcc
 
 
 def extract_features(file, features, cached=False):
     def get_feats():
         if features == 'cqcc':
-            return extract_cqcc(file)
+            sig, fs = sf.read(file)
+            if sig.ndim != 1:
+                raise ValueError('CQCC expects mono audio')
+            # Use the parameters of the bundled CQCC demo.
+            return extract_cqcc(sig, fs, fmin=(fs / 2) / 2**9,
+                                fmax=fs / 2, B=96)
         else:
             return None
 
     if cached:
         # cqcc is very slow, writing entire dataset to hdf5 file beforehand (offline cache)
-        cache_file = features + '.h5'
-        h5 = h5py.File(cache_file, 'a')
-        group = h5.get(file)
-        if group is None:
-            data = get_feats()
-            h5.create_dataset(file, data=data, compression='gzip')
-        else:
-            data = group[()]
-        h5.close()
+        # Keep pre-fix CQCC features separate from the corrected layout/deltas.
+        cache_file = features + '-v2.h5'
+        with h5py.File(cache_file, 'a') as h5:
+            group = h5.get(file)
+            if group is None:
+                data = get_feats()
+                h5.create_dataset(file, data=data, compression='gzip')
+            else:
+                data = group[()]
         return data
     else:
         return get_feats()
@@ -209,9 +214,10 @@ def scoring(scores_file, dict_file, features, eval_ndx, eval_folder, audio_ext, 
         try:
             Tx = extract_features(eval_folder + file + audio_ext, features=features, cached=features_cached)
             scr[i] = gmm_bona.score(Tx.T) - gmm_spoof.score(Tx.T)
+            if not isfinite(scr[i]):
+                raise ValueError('non-finite score')
         except Exception as e:
-            logging.warning(e)
-            scr[i] = log(1)
+            raise RuntimeError(f'Scoring failed for {file}: {e}') from e
 
     pd_out = pandas.DataFrame({'files': files, 'scores': scr})
     pd_out.to_csv(scores_file, sep=' ', header=False, index=False)
@@ -249,11 +255,11 @@ def scoring_partials(scores_file, dict_dict_files, features, eval_ndx, eval_fold
         try:
             Tx = extract_features(eval_folder + file + audio_ext, features=features, cached=features_cached)
             for j, jkey in enumerate(gmms.keys()):
-                scr[i, j] = gmms[j]['bona'].score(Tx.T) - gmms[j]['spoof'].score(Tx.T)
+                scr[i, j] = gmms[jkey]['bona'].score(Tx.T) - gmms[jkey]['spoof'].score(Tx.T)
+                if not isfinite(scr[i, j]):
+                    raise ValueError('non-finite score')
         except Exception as e:
-            logging.warning(e)
-            for j, _ in enumerate(gmms.keys()):
-                scr[i, j] = log(1)
+            raise RuntimeError(f'Scoring failed for {file}: {e}') from e
 
     pd_out = pandas.DataFrame(scr).set_index(files)
     pd_out.to_csv(scores_file, sep=' ', header=False, index=True)
