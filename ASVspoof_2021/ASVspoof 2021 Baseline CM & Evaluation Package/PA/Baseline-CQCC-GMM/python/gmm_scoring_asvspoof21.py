@@ -6,7 +6,7 @@ scores_file = 'scores-cqcc-asvspoof21-PA.txt'
 
 # configs
 features = 'cqcc'
-dict_file = 'gmm_cqcc_asvspoof21_pa.pkl'
+dict_file = 'gmm_cqcc_asvspoof21_pa_v3.pkl'
 
 db_folder = '/path/to/ASVspoof_root/'  # put your database root path here
 eval_folder = db_folder + 'PA/ASVspoof2021_PA_eval/flac/'

@@ -1,9 +1,7 @@
-from spafe.utils.preprocessing import pre_emphasis, framing, windowing, zero_handling
+from spafe.utils.preprocessing import pre_emphasis, framing, windowing
 from spafe.utils.exceptions import ParameterError, ErrorMsgs
 from spafe.fbanks.linear_fbanks import linear_filter_banks
-from spafe.utils.cepstral import cms, cmvn, lifter_ceps
-from spafe.utils.spectral import dct, power_spectrum
-from librosa import util
+from scipy.fft import dct
 import numpy as np
 
 
@@ -93,7 +91,7 @@ def lfcc(sig,
     abs_fft_values = np.abs(fourrier_transform)**2
 
     #  -> x linear-fbanks
-    linear_fbanks_mat = linear_filter_banks(nfilts=nfilts,
+    linear_fbanks_mat, _ = linear_filter_banks(nfilts=nfilts,
                                             nfft=nfft,
                                             fs=fs,
                                             low_freq=low_freq,

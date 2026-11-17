@@ -1,7 +1,7 @@
-from numpy import log, exp, infty, zeros_like, vstack, zeros, errstate, finfo, sqrt, floor, tile, concatenate, arange, meshgrid, ceil, linspace
+from numpy import log, exp, inf as infty, isfinite, zeros_like, vstack, zeros, errstate, finfo, sqrt, floor, tile, concatenate, arange
 from sklearn.mixture import GaussianMixture
 from CQCC.CQT_toolbox_2013.cqt import cqt
-from scipy.interpolate import interpn
+from scipy.interpolate import CubicSpline
 from scipy.special import logsumexp
 from scipy.signal import lfilter
 from scipy.fft import dct
@@ -11,8 +11,14 @@ import soundfile as sf
 import logging
 import pandas
 import pickle
-import math
 import h5py
+
+
+# ASVspoof 2021 LA/DF baseline parameters (not the standalone CQCC demo).
+# Source: asvspoof-challenge/2021, LA/Baseline-CQCC-GMM/matlab/
+# CQCC_GMM_ASVspoof_2021_baseline.m. The PA forwarding module overrides fmax.
+CQCC_CONFIG = dict(B=12, fmin=62.50, fmax=4000, d=16, cf=19)
+CQCC_CACHE_FILE = 'cqcc-la-df-v3.h5'
 
 
 # configs - init
@@ -20,7 +26,7 @@ logging.basicConfig(format='%(asctime)s.%(msecs)03d %(levelname)-8s %(message)s'
 
 
 # feature extraction functions
-def cqccDeltas(x, hlen=2):
+def cqccDeltas(x, hlen=3):
     win = list(range(hlen, -hlen-1, -1))
     norm = 2*(arange(1, hlen+1)**2).sum()
     xx_1 = tile(x[:, 0], (1, hlen)).reshape(hlen, -1).T
@@ -31,59 +37,60 @@ def cqccDeltas(x, hlen=2):
 
 
 def extract_cqcc(sig, fs, fmin, fmax, B=12, cf=19, d=16):
-    # cqcc(x, fs, 96, fs/2, fs/2^10, 16, 29, 'ZsdD');
-    kl = B * math.log(1 + 1 / d, 2)
+    # Static coefficients include c0; append temporal delta and delta-delta.
     gamma = 228.7 * (2 ** (1 / B) - 2 ** (-1 / B))
-    eps = 2.2204e-16
+    eps = finfo(float).eps
     scoeff = 1
-
-    new_fs = 1/(fmin*(2**(kl/B)-1))
-    ratio = 9.562 / new_fs
 
     Xcq = cqt(sig[:, None], B, fs, fmin, fmax, 'rasterize', 'full', 'gamma', gamma)
     absCQT = abs(Xcq['c'])
 
-    TimeVec = arange(1, absCQT.shape[1] + 1).reshape(1, -1)
-    TimeVec = TimeVec * Xcq['xlen'] / absCQT.shape[1] / fs
-
-    FreqVec = arange(0, absCQT.shape[0]).reshape(1, -1)
+    FreqVec = arange(0, absCQT.shape[0])
     FreqVec = fmin * (2 ** (FreqVec / B))
 
     LogP_absCQT = log(absCQT ** 2 + eps)
 
-    n_samples = int(ceil(LogP_absCQT.shape[0] * ratio))
-    Ures_FreqVec = linspace(FreqVec.min(), FreqVec.max(), n_samples)
-
-    xi, yi = meshgrid(TimeVec[0, :], Ures_FreqVec)
-    Ures_LogP_absCQT = interpn(points=(TimeVec[0, :], FreqVec[0, :]), values=LogP_absCQT.T, xi=(xi, yi), method='splinef2d')
+    # Official cqcc.m: resample(log_power, frequencies, 1/spacing, 1, 1, 'spline').
+    # kl=B*log2(1+1/d), so spacing=fmin*(2**(kl/B)-1)=fmin/d.
+    # Interpolate each time frame along frequency only, on this fixed Hz grid.
+    spacing = fmin / d
+    n_samples = int(floor((FreqVec[-1] - FreqVec[0]) / spacing)) + 1
+    Ures_FreqVec = FreqVec[0] + arange(n_samples) * spacing
+    Ures_LogP_absCQT = CubicSpline(FreqVec, LogP_absCQT, axis=0,
+                                  extrapolate=False)(Ures_FreqVec)
 
     CQcepstrum = dct(Ures_LogP_absCQT, type=2, axis=0, norm='ortho')
     CQcepstrum_temp = CQcepstrum[scoeff - 1:cf + 1, :]
-    deltas = cqccDeltas(CQcepstrum_temp.T).T
+    deltas = cqccDeltas(CQcepstrum_temp)
 
-    CQcc = concatenate([CQcepstrum_temp, deltas, cqccDeltas(deltas.T).T], axis=0)
+    CQcc = concatenate([CQcepstrum_temp, deltas, cqccDeltas(deltas)], axis=0)
 
-    return CQcc.T
+    return CQcc
 
 
 def extract_features(file, features, cached=False):
     def get_feats():
         if features == 'cqcc':
-            return extract_cqcc(file)
+            sig, fs = sf.read(file)
+            if sig.ndim != 1:
+                raise ValueError('CQCC expects mono audio')
+            if fs / 2 < CQCC_CONFIG['fmax']:
+                raise ValueError('Audio sample rate is too low for the CQCC baseline fmax')
+            return extract_cqcc(sig, fs, **CQCC_CONFIG)
         else:
             return None
 
     if cached:
         # cqcc is very slow, writing entire dataset to hdf5 file beforehand (offline cache)
-        cache_file = features + '.h5'
-        h5 = h5py.File(cache_file, 'a')
-        group = h5.get(file)
-        if group is None:
-            data = get_feats()
-            h5.create_dataset(file, data=data, compression='gzip')
-        else:
-            data = group[()]
-        h5.close()
+        # v3 uses official track parameters; never reuse demo/pre-fix caches.
+        cache_file = CQCC_CACHE_FILE
+        with h5py.File(cache_file, 'a') as h5:
+            group = h5.get(file)
+            if group is None:
+                data = get_feats()
+                h5.create_dataset(file, data=data, compression='gzip')
+            else:
+                data = group[()]
         return data
     else:
         return get_feats()
@@ -209,9 +216,10 @@ def scoring(scores_file, dict_file, features, eval_ndx, eval_folder, audio_ext, 
         try:
             Tx = extract_features(eval_folder + file + audio_ext, features=features, cached=features_cached)
             scr[i] = gmm_bona.score(Tx.T) - gmm_spoof.score(Tx.T)
+            if not isfinite(scr[i]):
+                raise ValueError('non-finite score')
         except Exception as e:
-            logging.warning(e)
-            scr[i] = log(1)
+            raise RuntimeError(f'Scoring failed for {file}: {e}') from e
 
     pd_out = pandas.DataFrame({'files': files, 'scores': scr})
     pd_out.to_csv(scores_file, sep=' ', header=False, index=False)
@@ -249,11 +257,11 @@ def scoring_partials(scores_file, dict_dict_files, features, eval_ndx, eval_fold
         try:
             Tx = extract_features(eval_folder + file + audio_ext, features=features, cached=features_cached)
             for j, jkey in enumerate(gmms.keys()):
-                scr[i, j] = gmms[j]['bona'].score(Tx.T) - gmms[j]['spoof'].score(Tx.T)
+                scr[i, j] = gmms[jkey]['bona'].score(Tx.T) - gmms[jkey]['spoof'].score(Tx.T)
+                if not isfinite(scr[i, j]):
+                    raise ValueError('non-finite score')
         except Exception as e:
-            logging.warning(e)
-            for j, _ in enumerate(gmms.keys()):
-                scr[i, j] = log(1)
+            raise RuntimeError(f'Scoring failed for {file}: {e}') from e
 
     pd_out = pandas.DataFrame(scr).set_index(files)
     pd_out.to_csv(scores_file, sep=' ', header=False, index=True)

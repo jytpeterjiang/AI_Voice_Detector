@@ -10,8 +10,8 @@ features = 'cqcc'
 ncomp = 512
 
 # GMM pickle file
-dict_file = 'gmm_PA_cqcc.pkl'
-dict_file_final = 'gmm_cqcc_asvspoof21_pa.pkl'
+dict_file = 'gmm_PA_cqcc_v3.pkl'
+dict_file_final = 'gmm_cqcc_asvspoof21_pa_v3.pkl'
 
 # configs - train & dev data - if you change these datasets
 db_folder = ''
