@@ -6,7 +6,7 @@ scores_file = 'scores-cqcc-asvspoof21-DF.txt'
 
 # configs
 features = 'cqcc'
-dict_file = 'gmm_cqcc_asvspoof21_la.pkl'  # uses LA GMM in DF
+dict_file = 'gmm_cqcc_asvspoof21_la_v3.pkl'  # uses LA GMM in DF
 
 db_folder = '/path/to/ASVspoof_root/'  # put your database root path here
 eval_folder = db_folder + 'LA/ASVspoof2021_DF_eval/flac/'
