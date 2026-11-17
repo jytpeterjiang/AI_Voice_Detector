@@ -6,6 +6,9 @@
 本次本地验证环境为 Windows、CPython 3.13.7、NumPy 2.2.6 和 spafe 0.3.3。
 不需要 CUDA。
 
+小规模运行优先使用 [测试流水线](SMOKE_PIPELINE.md)：提供无需数据的自检和 2019 LA
+训练/开发子集入口，自动执行后续 EM 并保存最终模型，避免手动修改历史脚本路径和初始化开关。
+
 ```bash
 python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1

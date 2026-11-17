@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local experiment artifacts; keep datasets and models out of Git.
+/runs/
+/data/

@@ -1,0 +1,47 @@
+name: GMM smoke pipeline
+
+on:
+  pull_request:
+    branches: [ASVspoof2021, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: |
+            tests/requirements.txt
+            ASVspoof_2021/requirements-gmm.txt
+      - run: python -m pip install -r tests/requirements.txt
+      - run: python -m pytest tests -q
+      - name: Standalone LFCC pipeline
+        run: python scripts/gmm_smoke.py --synthetic --output runs/ci-lfcc
+      - name: Standalone CQCC pipeline
+        run: python scripts/gmm_smoke.py --synthetic --features cqcc --output runs/ci-cqcc
+      - name: Save diagnostics and small results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gmm-smoke-results
+          retention-days: 7
+          path: |
+            runs/*/config.json
+            runs/*/manifest.json
+            runs/*/metrics.json
+            runs/*/status.json
+            runs/*/scores.txt
+            runs/*/run.log
+          if-no-files-found: ignore
