@@ -219,6 +219,17 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# data
+ASVspoof2021_LA_eval
+LA
+LA-keys-full
+
+*.zip
+*.tar.gz
+*.tar
+
+.vscode
+
 # Local experiment artifacts; keep datasets and models out of Git.
 /runs/
 /data/

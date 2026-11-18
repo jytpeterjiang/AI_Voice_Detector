@@ -1,9 +1,13 @@
-[www.kaggle.com/datasets/walimuhammadahmad/fakeaudio](https://www.kaggle.com/datasets/walimuhammadahmad/fakeaudio)
+2019训练集：
 
-[www.kaggle.com/datasets/birdy654/deep-voice-deepfake-voice-recognition](https://www.kaggle.com/datasets/birdy654/deep-voice-deepfake-voice-recognition)
+[datashare.ed.ac.uk/server/api/core/bitstreams/a9f87c35-f055-4015-80e2-2fdff0d46269/content](https://datashare.ed.ac.uk/server/api/core/bitstreams/a9f87c35-f055-4015-80e2-2fdff0d46269/content)
 
-[www.kaggle.com/datasets/mohammedabdeldayem/avsspoof-2021](https://www.kaggle.com/datasets/mohammedabdeldayem/avsspoof-2021)
+2021验证集：
 
-[https://www.kaggle.com/competitions/deepfake-detection-challenge-pav-2025/data?utm_source=chatgpt.com](https://www.kaggle.com/competitions/deepfake-detection-challenge-pav-2025/)
+[zenodo.org/records/4837263/files/ASVspoof2021_LA_eval.tar.gz?download=1](https://zenodo.org/records/4837263/files/ASVspoof2021_LA_eval.tar.gz?download=1)
 
-[https://www.kaggle.com/competitions/ioai-2025-gaite-task-5/](https://www.kaggle.com/competitions/ioai-2025-gaite-task-5/)
+2021密钥：
+
+[www.asvspoof.org/asvspoof2021/LA-keys-full.tar.gz](https://www.asvspoof.org/asvspoof2021/LA-keys-full.tar.gz)
+
+建议使用IDM+高速梯子下载（或者拿上你的U盘找我拷贝）
