@@ -120,7 +120,7 @@ def prepare(root, run, out):
         print(f"{split}: {len(selected)} audio files checked")
 
 
-def train(root, run, out):
+def train(root, run, out, *, max_em_iter=10):
     protocol = run / "prepare/train.txt"
     np.random.seed(SEED)  # The baseline uses sklearn's global RNG for initialization.
     params = {}
@@ -128,12 +128,12 @@ def train(root, run, out):
         for label, key in (("bonafide", "bona"), ("spoof", "spoof")):
             model = gmm.train_gmm(label, "lfcc", [str(protocol)],
                                   [str(audio_folder(root, "train")) + os.sep], ".flac",
-                                  "training", COMPONENTS, init_only=False)
+                                  "training", COMPONENTS, init_only=False, max_em_iter=max_em_iter)
             params[key] = model._get_parameters()
     with (out / "model.pkl").open("wb") as stream:
         pickle.dump(params, stream)
     revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
-    write_json(out / "config.json", dict(features="lfcc", components=COMPONENTS, seed=SEED,
+    write_json(out / "config.json", dict(features="lfcc", components=COMPONENTS, seed=SEED, max_em_iter=max_em_iter,
                                          git_commit=revision.stdout.strip() or None))
 
 
@@ -177,7 +177,13 @@ def main():
     parser.add_argument("stage", choices=stages)
     parser.add_argument("--data-root", required=True, type=Path, help="directory containing ASVspoof2019_LA_*")
     parser.add_argument("--run-dir", required=True, type=Path, help="shared output directory for the three stages")
+    parser.add_argument("--max-em-iter", type=int, help="train only: full-data EM iteration limit (default 10)")
     args = parser.parse_args()
+    options = {}
+    if args.max_em_iter is not None:
+        if args.stage != "train" or args.max_em_iter < 1:
+            parser.error("--max-em-iter requires the train stage and a positive integer")
+        options["max_em_iter"] = args.max_em_iter
     run = args.run_dir.resolve()
     dest = run / args.stage
     if dest.exists():
@@ -186,7 +192,7 @@ def main():
     # Publish a stage only after it succeeds. A failed attempt can be retried.
     with TemporaryDirectory(dir=run, prefix=f".{args.stage}-") as temporary:
         out = Path(temporary)
-        stages[args.stage](args.data_root.resolve(), run, out)
+        stages[args.stage](args.data_root.resolve(), run, out, **options)
         out.rename(dest)
     print(f"{args.stage} outputs: {dest}")
 
