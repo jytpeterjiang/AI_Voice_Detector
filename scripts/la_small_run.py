@@ -26,7 +26,9 @@ from eval_metrics import compute_eer
 
 ATTACKS = ("A01", "A02", "A03", "A04", "A05", "A06")
 SEED = 42
-COMPONENTS = 2  # Small-run setting. The full LA baseline uses 512.
+COMPONENTS = 2  # Default for the small run. The full LA baseline uses 512.
+TRAIN_PER_ATTACK = 10  # 12 * TRAIN_PER_ATTACK training files: A01-A06 plus bonafide.
+DEV_PER_ATTACK = 5  # 12 * DEV_PER_ATTACK development files.
 
 
 class Trial(NamedTuple):
@@ -91,7 +93,7 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
-def prepare(root, run, out):
+def prepare(root, run, out, options):
     protocol_dir = root / "ASVspoof2019_LA_cm_protocols"
     train = read_protocol(protocol_dir / "ASVspoof2019.LA.cm.train.trn.txt")
     dev = read_protocol(protocol_dir / "ASVspoof2019.LA.cm.dev.trl.txt")
@@ -101,8 +103,12 @@ def prepare(root, run, out):
             raise ValueError(f"Train/dev {field} overlap: {min(overlap)}")
 
     rng = random.Random(SEED)
-    for split, rows, quota in (("train", train, 10), ("dev", dev, 5)):
+    quotas = {"train": options.train_per_attack, "dev": options.dev_per_attack}
+    counts = {}
+    for split, rows in (("train", train), ("dev", dev)):
+        quota = quotas[split]
         selected = sample(rows, quota, rng)
+        counts[split] = len(selected)
         for i, row in enumerate(selected):
             path = audio_folder(root, split) / (row.audio_id + ".flac")
             with sf.SoundFile(path) as audio:
@@ -118,9 +124,11 @@ def prepare(root, run, out):
                     shape_coefficients_frames=features.shape, first_two_frames=features[:, :2].T.tolist()))
         (out / f"{split}.txt").write_text("".join(" ".join(row) + "\n" for row in selected), encoding="utf-8")
         print(f"{split}: {len(selected)} audio files checked")
+    write_json(out / "sampling.json", dict(seed=SEED, train_per_attack=options.train_per_attack,
+                                           dev_per_attack=options.dev_per_attack, files=counts))
 
 
-def train(root, run, out):
+def train(root, run, out, options):
     protocol = run / "prepare/train.txt"
     np.random.seed(SEED)  # The baseline uses sklearn's global RNG for initialization.
     params = {}
@@ -128,16 +136,16 @@ def train(root, run, out):
         for label, key in (("bonafide", "bona"), ("spoof", "spoof")):
             model = gmm.train_gmm(label, "lfcc", [str(protocol)],
                                   [str(audio_folder(root, "train")) + os.sep], ".flac",
-                                  "training", COMPONENTS, init_only=False)
+                                  "training", options.components, init_only=False)
             params[key] = model._get_parameters()
     with (out / "model.pkl").open("wb") as stream:
         pickle.dump(params, stream)
     revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
-    write_json(out / "config.json", dict(features="lfcc", components=COMPONENTS, seed=SEED,
+    write_json(out / "config.json", dict(features="lfcc", components=options.components, seed=SEED,
                                          git_commit=revision.stdout.strip() or None))
 
 
-def score(root, run, out):
+def score(root, run, out, options):
     protocol = run / "prepare/dev.txt"
     rows = read_protocol(protocol)
     model_path = run / "train/model.pkl"
@@ -177,7 +185,16 @@ def main():
     parser.add_argument("stage", choices=stages)
     parser.add_argument("--data-root", required=True, type=Path, help="directory containing ASVspoof2019_LA_*")
     parser.add_argument("--run-dir", required=True, type=Path, help="shared output directory for the three stages")
+    parser.add_argument("--components", type=int, default=COMPONENTS,
+                        help=f"Gaussian components per GMM (default: {COMPONENTS}; full LA baseline: 512)")
+    parser.add_argument("--train-per-attack", type=int, default=TRAIN_PER_ATTACK,
+                        help=f"training files per attack group (default: {TRAIN_PER_ATTACK})")
+    parser.add_argument("--dev-per-attack", type=int, default=DEV_PER_ATTACK,
+                        help=f"development files per attack group (default: {DEV_PER_ATTACK})")
     args = parser.parse_args()
+    for name in ("components", "train_per_attack", "dev_per_attack"):
+        if getattr(args, name) < 1:
+            parser.error(f"--{name.replace('_', '-')} must be at least 1")
     run = args.run_dir.resolve()
     dest = run / args.stage
     if dest.exists():
@@ -186,7 +203,7 @@ def main():
     # Publish a stage only after it succeeds. A failed attempt can be retried.
     with TemporaryDirectory(dir=run, prefix=f".{args.stage}-") as temporary:
         out = Path(temporary)
-        stages[args.stage](args.data_root.resolve(), run, out)
+        stages[args.stage](args.data_root.resolve(), run, out, args)
         out.rename(dest)
     print(f"{args.stage} outputs: {dest}")
 
