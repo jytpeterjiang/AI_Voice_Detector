@@ -119,6 +119,58 @@ def test_generated_audio_training_scoring_and_eer(baseline, audio, tmp_path, mon
         cache.attrs["reopened"] = True
 
 
+def test_la_lfcc_entry_exports_full_em(audio, tmp_path, monkeypatch):
+    directory = BASE / "LA/Baseline-LFCC-GMM/python"
+    gmm = load_module(directory / "gmm.py", "la_lfcc_export_test", monkeypatch)
+    monkeypatch.chdir(tmp_path)
+    # Old runs may have all four of these files, including a plausible final filename.
+    for name in ("gmm_LA_lfcc.pkl", "gmm_LA_lfcc.pkl_bonafide_init_partial.pkl",
+                 "gmm_LA_lfcc.pkl_spoof_init_partial.pkl", "gmm_lfcc_asvspoof21_la.pkl"):
+        Path(name).write_bytes(pickle.dumps("legacy initialization"))
+
+    models = {}
+
+    def train(**kwargs):
+        assert kwargs["ncomp"] == 512 and kwargs["init_only"] is False
+        # Exercise real initialization and EM, scaling only the fixture paths and size.
+        kwargs.update(train_keys=[str(audio)], train_folders=[str(tmp_path) + "/"], ncomp=2)
+        label = kwargs["data_label"]
+        model = gmm.train_gmm(**kwargs)
+        init_path = Path(f"{kwargs['dict_file']}_{label}_init_partial.pkl")
+        init_weights, init_means, *_ = pickle.loads(init_path.read_bytes())
+        assert not (np.allclose(init_weights, model.weights_) and np.allclose(init_means, model.means_))
+        models[label] = model
+        return model
+
+    def score(**kwargs):
+        kwargs.update(eval_ndx=str(audio), eval_folder=str(tmp_path) + "/")
+        gmm.scoring(**kwargs)
+
+    monkeypatch.setitem(sys.modules, "gmm", SimpleNamespace(train_gmm=train, scoring=score))
+    runpy.run_path(str(directory / "asvspoof2021_baseline.py"), run_name="__main__")
+    assert set(models) == {"bonafide", "spoof"}
+    exported = pickle.loads(Path("gmm_lfcc_asvspoof21_la.pkl").read_bytes())
+    assert set(exported) == {"bona", "spoof"}
+    for key, label in (("bona", "bonafide"), ("spoof", "spoof")):
+        for saved, expected in zip(exported[key], models[label]._get_parameters(), strict=True):
+            np.testing.assert_array_equal(saved, expected)
+
+    runpy.run_path(str(directory / "gmm_scoring_asvspoof21.py"), run_name="__main__")
+    scores = pd.read_csv("scores-lfcc-asvspoof21-LA.txt", sep=" ", header=None)
+    assert scores[0].tolist() == [f"sample_{i}" for i in range(4)]
+    for audio_id, saved_score in scores.itertuples(index=False, name=None):
+        frames = gmm.extract_lfcc(str(tmp_path / (audio_id + ".flac"))).T
+        assert saved_score == pytest.approx(models["bonafide"].score(frames) - models["spoof"].score(frames))
+
+    # A repeat invocation can restore the scoring file from the completed EM cache.
+    model_file = Path("gmm_lfcc_asvspoof21_la.pkl")
+    first_export = model_file.read_bytes()
+    model_file.unlink()
+    monkeypatch.setattr(sys.modules["gmm"], "train_gmm", lambda **kw: pytest.fail("unexpected retraining"))
+    runpy.run_path(str(directory / "asvspoof2021_baseline.py"), run_name="__main__")
+    assert model_file.read_bytes() == first_export
+
+
 @pytest.mark.parametrize("track", ["LA", "PA", "DF"])
 def test_eval_accepts_only_selected_track(track, tmp_path, monkeypatch):
     module = load_module(BASE / "eval-package/main.py", "evaluation_main", monkeypatch)

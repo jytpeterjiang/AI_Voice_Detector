@@ -47,6 +47,7 @@ python -m pytest tests/test_gmm_baselines.py -q
 8. 训练/评分入口使用新的模型和 checkpoint 名称，不读取旧模型。
 9. 人工构造的二次对数频谱经样条重采样与显式余弦公式计算的 DCT-II 一致。
    该解析测试独立于 scipy 的 DCT 实现，但不是 MATLAB 输出对比。
+10. LA LFCC 正式训练入口在旧缓存存在时仍执行两类模型的 EM。逐项对比导出参数与训练返回值，并核对评分入口读回模型后输出的逐条分数。
 
 这不是 ASVspoof 全数据集实验，也不证明官方指标已经复现。合成数据测试中可能出现
 初始化未收敛警告；测试目的为验证运行链路，不能把这些分数作为模型性能结果。
@@ -57,9 +58,13 @@ python -m pytest tests/test_gmm_baselines.py -q
 中的 `db_folder`，从各自 `python` 目录运行。训练依赖 2019 年的训练协议及音频，
 评分依赖 2021 年的评估协议及音频，评测需要官方标签和相应 C012 数据。
 
-目前随仓库导入的训练入口仍设置 `init_only=True`，且最终模型读取初始化 checkpoint；
-本次没有改变该实验配置。正式使用完整训练集时，需要同时调整训练开关和最终模型来源，
-再用开发集验证，不能把默认入口的结果称为完整训练基线。
+LA LFCC-GMM 正式训练入口为真人和伪造语音分别训练一个 512 分量 GMM。两类模型完成 EM 后，
+脚本将返回的参数保存到 `gmm_LA_lfcc_em.pkl`，并导出为评分入口读取的 `gmm_lfcc_asvspoof21_la.pkl`。
+已有旧版模型的运行目录应先重新运行训练入口，替换旧评分模型。相同配置再次运行会复用完成的 EM 缓存；
+更换训练数据或参数时，请使用新的工作目录，避免复用上一次实验的缓存和 checkpoint。
+
+DF 的 LFCC 训练脚本复用 LA 实现，也会导出上述模型。PA LFCC 和各赛道的 CQCC 训练入口仍使用
+`init_only=True` 并导出初始化参数。
 
 CQCC 的 LA/DF 缓存改用 `cqcc-la-df-v3.h5`，PA 改用 `cqcc-pa-v3.h5`，
 自动避开旧 `cqcc.h5` 和 `cqcc-v2.h5`。默认模型和训练 checkpoint 前缀增加 `_v3`，
