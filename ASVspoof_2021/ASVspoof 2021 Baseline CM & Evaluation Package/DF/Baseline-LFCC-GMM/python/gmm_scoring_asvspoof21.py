@@ -6,7 +6,7 @@ scores_file = 'scores-lfcc-asvspoof21-DF.txt'
 
 # configs
 features = 'lfcc'
-dict_file = 'gmm_asvspoof21_la.pkl'  # uses LA GMM in DF
+dict_file = 'gmm_lfcc_asvspoof21_la.pkl'  # DF uses the shared LA LFCC training output
 
 db_folder = '/path/to/ASVspoof_root/'  # put your database root path here
 eval_folder = db_folder + 'DF/ASVspoof2021_DF_eval/flac/'
