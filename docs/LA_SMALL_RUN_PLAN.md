@@ -34,4 +34,21 @@ LA 的 LFCC-GMM 代码按类别筛选训练协议，从该类第 1 条起每隔 
 
 建议的跑通标准是每条开发音频恰好对应一个有限分数，并能用两个模型的得分复核其中一条。小样本 EER 用于理解评测流程。
 
-分步运行方式待讨论，后续再补运行入口和实际验证记录。
+## 分步运行
+
+在仓库根目录使用 Python 3.13 环境。下面的 `/path/to/LA` 表示包含 `ASVspoof2019_LA_cm_protocols`、`ASVspoof2019_LA_train` 和 `ASVspoof2019_LA_dev` 的目录。将其替换为数据所在位置，三个阶段使用同一数据目录和实验输出目录。
+
+```sh
+python -m pip install -r ASVspoof_2021/requirements-gmm.txt
+python scripts/la_small_run.py prepare --data-root "/path/to/LA" --run-dir "../la-run-01"
+python scripts/la_small_run.py train   --data-root "/path/to/LA" --run-dir "../la-run-01"
+python scripts/la_small_run.py score   --data-root "/path/to/LA" --run-dir "../la-run-01"
+```
+
+| 运行后 | 可以查看的输出（相对于实验输出目录） |
+| --- | --- |
+| `prepare` | `prepare/train.txt` 和 `prepare/dev.txt` 保留官方五列及抽样顺序。该阶段会解码所有入选音频；`prepare/feature-example.json` 给出一条训练音频的 ID、时长、特征矩阵形状及前两帧的系数。 |
+| `train` | 终端显示 GMM 初始化和 EM 迭代日志。`train/model.pkl` 保存两类模型的最终参数，`train/config.json` 记录种子、分量数和 Git 提交。首轮每个模型使用 **2 个高斯分量**以便快速观察流程，LA 完整基线配置为 512 个。 |
+| `score` | `score/scores.txt` 每行是开发音频 ID 与分数。`score/score-examples.json` 各给一条真人和伪造样本，真人模型的平均对数似然减去伪造模型的平均对数似然即为最终分数。`score/metrics.json` 记录评分条数、开发集 EER（百分数）以及对应阈值。 |
+
+每个阶段成功后才发布对应输出目录。中途报错可以修正后重跑该阶段；要重做已完成的实验，请另选一个新的实验输出目录。
