@@ -68,7 +68,7 @@ def extract_features(file, features, cached=False):
         return get_feats()
 
 
-def train_gmm(data_label, features, train_keys, train_folders, audio_ext, dict_file, ncomp, init_only=False):
+def train_gmm(data_label, features, train_keys, train_folders, audio_ext, dict_file, ncomp, init_only=False, *, max_em_iter=10):
     logging.info('Start GMM training.')
 
     partial_gmm_dict_file = '_'.join((dict_file, data_label, 'init', 'partial.pkl'))
@@ -105,7 +105,7 @@ def train_gmm(data_label, features, train_keys, train_folders, audio_ext, dict_f
 
     # EM training
     prev_lower_bound = -infty
-    for i in range(10):
+    for i in range(max_em_iter):
         partial_gmm_dict_file = '_'.join((dict_file, data_label, str(i), 'partial.pkl'))
         if exists(partial_gmm_dict_file):
             with open(partial_gmm_dict_file, "rb") as tf:
