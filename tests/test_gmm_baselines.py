@@ -119,14 +119,16 @@ def test_generated_audio_training_scoring_and_eer(baseline, audio, tmp_path, mon
         cache.attrs["reopened"] = True
 
 
-def test_la_lfcc_entry_exports_full_em(audio, tmp_path, monkeypatch):
-    directory = BASE / "LA/Baseline-LFCC-GMM/python"
-    gmm = load_module(directory / "gmm.py", "la_lfcc_export_test", monkeypatch)
+@pytest.mark.parametrize("track", ["LA", "DF"])
+def test_lfcc_entry_exports_and_scores_full_em(track, audio, tmp_path, monkeypatch):
+    directory = BASE / track / "Baseline-LFCC-GMM/python"
+    gmm = load_module(directory / "gmm.py", f"{track}_lfcc_export_test", monkeypatch)
     monkeypatch.chdir(tmp_path)
-    # Old runs may have all four of these files, including a plausible final filename.
-    for name in ("gmm_LA_lfcc.pkl", "gmm_LA_lfcc.pkl_bonafide_init_partial.pkl",
-                 "gmm_LA_lfcc.pkl_spoof_init_partial.pkl", "gmm_lfcc_asvspoof21_la.pkl"):
-        Path(name).write_bytes(pickle.dumps("legacy initialization"))
+    # Exercise LA's upgrade path and DF's first run in a clean model directory.
+    if track == "LA":
+        for name in ("gmm_LA_lfcc.pkl", "gmm_LA_lfcc.pkl_bonafide_init_partial.pkl",
+                     "gmm_LA_lfcc.pkl_spoof_init_partial.pkl", "gmm_lfcc_asvspoof21_la.pkl"):
+            Path(name).write_bytes(pickle.dumps("legacy initialization"))
 
     models = {}
 
@@ -156,7 +158,7 @@ def test_la_lfcc_entry_exports_full_em(audio, tmp_path, monkeypatch):
             np.testing.assert_array_equal(saved, expected)
 
     runpy.run_path(str(directory / "gmm_scoring_asvspoof21.py"), run_name="__main__")
-    scores = pd.read_csv("scores-lfcc-asvspoof21-LA.txt", sep=" ", header=None)
+    scores = pd.read_csv(f"scores-lfcc-asvspoof21-{track}.txt", sep=" ", header=None)
     assert scores[0].tolist() == [f"sample_{i}" for i in range(4)]
     for audio_id, saved_score in scores.itertuples(index=False, name=None):
         frames = gmm.extract_lfcc(str(tmp_path / (audio_id + ".flac"))).T
