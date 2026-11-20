@@ -1,0 +1,63 @@
+{
+  "k": 16,
+  "stopping": {
+    "bonafide": {
+      "updates": 28,
+      "last_logged_ll": -80.519984900098,
+      "delta": 0.000946718244,
+      "max_update_check_error": 3.183231456205249e-12,
+      "warnings": [
+        "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+        "divide by zero encountered in matmul",
+        "invalid value encountered in matmul",
+        "overflow encountered in matmul"
+      ]
+    },
+    "spoof": {
+      "updates": 37,
+      "last_logged_ll": -81.106902387204,
+      "delta": 0.000998209709,
+      "max_update_check_error": 1.8189894035458565e-12,
+      "warnings": [
+        "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+        "divide by zero encountered in matmul",
+        "invalid value encountered in matmul",
+        "overflow encountered in matmul"
+      ]
+    }
+  },
+  "eer_percent": 0.33333333333333337,
+  "threshold": 0.7426792584330997,
+  "train": 2400,
+  "dev": 1200,
+  "seed": 42,
+  "initialization_ids": {
+    "bonafide": [
+      "LA_T_8089647",
+      "LA_T_8541274",
+      "LA_T_1763423",
+      "LA_T_1931571",
+      "LA_T_2869730",
+      "LA_T_9519970"
+    ],
+    "spoof": [
+      "LA_T_3104807",
+      "LA_T_4535402",
+      "LA_T_4918882",
+      "LA_T_8257452",
+      "LA_T_9904931",
+      "LA_T_7121562"
+    ]
+  },
+  "reference_k2_max_score_diff": null,
+  "max_score_verification_error": 5.684341886080802e-14,
+  "training_seconds": 8.63612391706556,
+  "training_cpu_seconds": 12.206471,
+  "process_peak_mib": 518.78125,
+  "tol": 0.001,
+  "max_em_iter": 250,
+  "max_init_iter": 10,
+  "train_sha256": "67cfc1520071bb9ef22b4f2c4f9c587c13f16fbc5531963ac23f292e8ca9cefa",
+  "dev_sha256": "786c5b12a932669320fa56c69528cfcbf7e5f7dd3956b2559fe4b518e8bcf3e0",
+  "source": "bb40557"
+}
