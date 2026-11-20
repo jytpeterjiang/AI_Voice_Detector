@@ -1,5 +1,6 @@
 """Recompute the archived LA metrics from trial scores and the official full LA keys."""
 import argparse
+import gzip
 import hashlib
 import json
 import sys
@@ -71,6 +72,19 @@ def verify(keys):
     rows = pd.read_csv(protocol, sep=" ", index_col="trial_id", names=[
         "speaker", "trial_id", "codec", "transmission", "attack", "label", "trim", "subset"
     ])
+    directory = EXPERIMENTS / "la2021-lfcc-gmm"
+    manifest_path = directory / "pcm-manifest.csv.gz"
+    audit = json.loads((directory / "pcm-audit.json").read_text())
+    with gzip.open(manifest_path, "rb") as manifest:
+        if hashlib.sha256(manifest.read()).hexdigest() != audit["manifest_sha256"]:
+            raise ValueError("PCM verification manifest hash mismatch")
+    pcm = pd.read_csv(manifest_path, index_col="trial", dtype={"pcm_md5": str})
+    if (not pcm.index.equals(rows.index) or pcm.index.has_duplicates
+            or not pcm.pcm_md5.str.fullmatch("[0-9a-f]{32}", na=False).all()
+            or not (pcm.samples > 0).all()
+            or pcm.decoder.value_counts().to_dict() != audit["verified_sources"]
+            or len(pcm) != audit["exported_wavs"]):
+        raise ValueError("PCM manifest does not cover the verified LA trial set")
     config = ConfigLA()
     for name in ("k-128", "k-256", "k-512", "official"):
         folder = EXPERIMENTS / "la2021-lfcc-gmm" / name

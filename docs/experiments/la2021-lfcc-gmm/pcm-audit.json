@@ -1,0 +1,60 @@
+{
+  "trials": 181566,
+  "verified_sources": {
+    "soundfile": 101921,
+    "predictor-1": 79607,
+    "predictor-4": 35,
+    "predictor-8": 3
+  },
+  "exported_wavs": 181566,
+  "old_mismatch_files": 19839,
+  "unchanged_exact_scores_outside_mismatch": {
+    "128": 161727,
+    "256": 161727,
+    "512": 161727
+  },
+  "changed_scores_in_mismatch": {
+    "128": 19839,
+    "256": 19839,
+    "512": 19839
+  },
+  "max_absolute_change_in_mismatch": {
+    "128": 1.199179468725987,
+    "256": 1.1423184514019198,
+    "512": 1.943600003277524
+  },
+  "manifest_sha256": "1a59339a37d4b80219cca686c9b24c6f15cf97af79a8f2499c0a3e25686f2c8c",
+  "eval_trials": 148176,
+  "before_after": {
+    "128": {
+      "eer_percent": {
+        "before": 30.231267596372735,
+        "after": 30.156653064635453
+      },
+      "min_tDCF": {
+        "before": 0.8036085212194646,
+        "after": 0.8040052476735453
+      }
+    },
+    "256": {
+      "eer_percent": {
+        "before": 28.976318262265476,
+        "after": 28.98231746739205
+      },
+      "min_tDCF": {
+        "before": 0.8313713647484974,
+        "after": 0.830076981463953
+      }
+    },
+    "512": {
+      "eer_percent": {
+        "before": 33.49781029215323,
+        "after": 33.51768253260795
+      },
+      "min_tDCF": {
+        "before": 0.887660165366873,
+        "after": 0.887507872822124
+      }
+    }
+  }
+}

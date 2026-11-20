@@ -2,10 +2,10 @@
   "trials": 148176,
   "bonafide": 14816,
   "spoof": 133360,
-  "eer_percent": 28.976318262265476,
-  "min_tDCF": 0.8313713647484974,
-  "eval_eer_threshold": 0.3019718921379564,
-  "false_reject": 4293,
-  "false_accept": 38644,
+  "eer_percent": 28.98231746739205,
+  "min_tDCF": 0.830076981463953,
+  "eval_eer_threshold": 0.2977098438732213,
+  "false_reject": 4294,
+  "false_accept": 38651,
   "model_sha256": "d983db60fd7769df8dae41f833c8e1ff0947b2bb60dcb62c8897b31114e4fb24"
 }
