@@ -173,7 +173,10 @@ def score(root, run, out):
 
 def main():
     stages = {"prepare": prepare, "train": train, "score": score}
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="For the full Train/Dev K sweep, use python scripts/la_full_grid.py train --help.",
+    )
     parser.add_argument("stage", choices=stages)
     parser.add_argument("--data-root", required=True, type=Path, help="directory containing ASVspoof2019_LA_*")
     parser.add_argument("--run-dir", required=True, type=Path, help="shared output directory for the three stages")
