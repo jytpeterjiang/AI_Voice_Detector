@@ -1,0 +1,57 @@
+{
+  "k": 128,
+  "seed": 42,
+  "components_per_class": 128,
+  "source": "bb40557",
+  "full_em_tol": 0.001,
+  "covariance": "diag",
+  "reg_covar": 1e-06,
+  "max_init_iter": 10,
+  "init_policy": "per-class [::10]",
+  "dev_trials": 24844,
+  "sha256": {
+    "init-bonafide.txt": "91a1f61eb0c2f93b35d14f7a8f2958856aa5df3eb718a4daf29d9713be8b170b",
+    "dev.txt": "2fedaebf1ba3ae1a9bb7d3ec916804ac237b4eee063a27fa92e6549f03d129c7",
+    "train.txt": "65a289e4009400b42bb4f1e47ac60938d93f7f595452d1f220d35defc3de8ab8",
+    "init-spoof.txt": "71b79d765567b3e8ad6f30b99716a1d9376081bb2360305f35c1ab165d5ab3a0"
+  },
+  "stopping": {
+    "bonafide": {
+      "updates": 54,
+      "delta": 0.0009942997241410012,
+      "mean_ll": -77.96144731795633,
+      "init_seconds": 2.032650667242706,
+      "em_seconds": 11.606885000132024,
+      "init_updates": 10,
+      "init_converged": false,
+      "init_warnings": [
+        "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+        "divide by zero encountered in matmul",
+        "invalid value encountered in matmul",
+        "overflow encountered in matmul"
+      ],
+      "initial_frame_check_error": 2.7711166694643907e-13,
+      "final_frame_check_error": 1.1368683772161603e-13
+    },
+    "spoof": {
+      "updates": 73,
+      "delta": 0.000996640623114331,
+      "mean_ll": -77.20220010880638,
+      "init_seconds": 25.930236499756575,
+      "em_seconds": 140.8278825841844,
+      "init_updates": 10,
+      "init_converged": false,
+      "init_warnings": [
+        "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+        "divide by zero encountered in matmul",
+        "invalid value encountered in matmul",
+        "overflow encountered in matmul"
+      ],
+      "initial_frame_check_error": 1.6342482922482304e-13,
+      "final_frame_check_error": 1.6342482922482304e-13
+    }
+  },
+  "eer_percent": 0.0,
+  "threshold": 1.0025901268886344,
+  "training_seconds": 180.3976547513157
+}

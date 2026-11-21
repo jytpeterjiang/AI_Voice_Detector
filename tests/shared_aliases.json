@@ -1,0 +1,166 @@
+[
+  {
+    "path": "PA/Baseline-LFCC-LCNN/core_modules",
+    "target": "LA/Baseline-LFCC-LCNN/core_modules"
+  },
+  {
+    "path": "PA/Baseline-LFCC-LCNN/core_scripts",
+    "target": "LA/Baseline-LFCC-LCNN/core_scripts"
+  },
+  {
+    "path": "PA/Baseline-LFCC-LCNN/env.sh",
+    "target": "LA/Baseline-LFCC-LCNN/env.sh"
+  },
+  {
+    "path": "PA/Baseline-LFCC-LCNN/env.yml",
+    "target": "LA/Baseline-LFCC-LCNN/env.yml"
+  },
+  {
+    "path": "PA/Baseline-LFCC-LCNN/LICENSE",
+    "target": "LA/Baseline-LFCC-LCNN/LICENSE"
+  },
+  {
+    "path": "PA/Baseline-LFCC-LCNN/README.md",
+    "target": "LA/Baseline-LFCC-LCNN/README.md"
+  },
+  {
+    "path": "PA/Baseline-LFCC-LCNN/sandbox",
+    "target": "LA/Baseline-LFCC-LCNN/sandbox"
+  },
+  {
+    "path": "PA/Baseline-RawNet2/core_scripts",
+    "target": "LA/Baseline-RawNet2/core_scripts"
+  },
+  {
+    "path": "PA/Baseline-RawNet2/data_utils.py",
+    "target": "LA/Baseline-RawNet2/data_utils.py"
+  },
+  {
+    "path": "PA/Baseline-RawNet2/LICENSE",
+    "target": "LA/Baseline-RawNet2/LICENSE"
+  },
+  {
+    "path": "PA/Baseline-RawNet2/model.py",
+    "target": "LA/Baseline-RawNet2/model.py"
+  },
+  {
+    "path": "PA/Baseline-RawNet2/model_config_RawNet.yaml",
+    "target": "LA/Baseline-RawNet2/model_config_RawNet.yaml"
+  },
+  {
+    "path": "PA/Baseline-RawNet2/requirements.txt",
+    "target": "LA/Baseline-RawNet2/requirements.txt"
+  },
+  {
+    "path": "PA/Baseline-LFCC-GMM/python/gmm.py",
+    "target": "LA/Baseline-LFCC-GMM/python/gmm.py"
+  },
+  {
+    "path": "PA/Baseline-LFCC-GMM/python/LFCC_pipeline.py",
+    "target": "LA/Baseline-LFCC-GMM/python/LFCC_pipeline.py"
+  },
+  {
+    "path": "PA/Baseline-LFCC-GMM/python/README.md",
+    "target": "LA/Baseline-LFCC-GMM/python/README.md"
+  },
+  {
+    "path": "PA/Baseline-CQCC-GMM/python/CQCC",
+    "target": "LA/Baseline-CQCC-GMM/python/CQCC"
+  },
+  {
+    "path": "PA/Baseline-CQCC-GMM/python/gmm.py",
+    "target": "LA/Baseline-CQCC-GMM/python/gmm.py"
+  },
+  {
+    "path": "PA/Baseline-CQCC-GMM/python/README.md",
+    "target": "LA/Baseline-CQCC-GMM/python/README.md"
+  },
+  {
+    "path": "LA/Baseline-RawNet2/core_scripts",
+    "target": "LA/Baseline-LFCC-LCNN/core_scripts"
+  },
+  {
+    "path": "DF/Baseline-LFCC-LCNN/core_modules",
+    "target": "LA/Baseline-LFCC-LCNN/core_modules"
+  },
+  {
+    "path": "DF/Baseline-LFCC-LCNN/core_scripts",
+    "target": "LA/Baseline-LFCC-LCNN/core_scripts"
+  },
+  {
+    "path": "DF/Baseline-LFCC-LCNN/env.sh",
+    "target": "LA/Baseline-LFCC-LCNN/env.sh"
+  },
+  {
+    "path": "DF/Baseline-LFCC-LCNN/env.yml",
+    "target": "LA/Baseline-LFCC-LCNN/env.yml"
+  },
+  {
+    "path": "DF/Baseline-LFCC-LCNN/LICENSE",
+    "target": "LA/Baseline-LFCC-LCNN/LICENSE"
+  },
+  {
+    "path": "DF/Baseline-LFCC-LCNN/README.md",
+    "target": "LA/Baseline-LFCC-LCNN/README.md"
+  },
+  {
+    "path": "DF/Baseline-LFCC-LCNN/sandbox",
+    "target": "LA/Baseline-LFCC-LCNN/sandbox"
+  },
+  {
+    "path": "DF/Baseline-RawNet2/core_scripts",
+    "target": "LA/Baseline-RawNet2/core_scripts"
+  },
+  {
+    "path": "DF/Baseline-RawNet2/data_utils.py",
+    "target": "LA/Baseline-RawNet2/data_utils.py"
+  },
+  {
+    "path": "DF/Baseline-RawNet2/LICENSE",
+    "target": "LA/Baseline-RawNet2/LICENSE"
+  },
+  {
+    "path": "DF/Baseline-RawNet2/model.py",
+    "target": "LA/Baseline-RawNet2/model.py"
+  },
+  {
+    "path": "DF/Baseline-RawNet2/model_config_RawNet.yaml",
+    "target": "LA/Baseline-RawNet2/model_config_RawNet.yaml"
+  },
+  {
+    "path": "DF/Baseline-RawNet2/requirements.txt",
+    "target": "LA/Baseline-RawNet2/requirements.txt"
+  },
+  {
+    "path": "DF/Baseline-LFCC-GMM/python/asvspoof2021_baseline.py",
+    "target": "LA/Baseline-LFCC-GMM/python/asvspoof2021_baseline.py"
+  },
+  {
+    "path": "DF/Baseline-LFCC-GMM/python/gmm.py",
+    "target": "LA/Baseline-LFCC-GMM/python/gmm.py"
+  },
+  {
+    "path": "DF/Baseline-LFCC-GMM/python/LFCC_pipeline.py",
+    "target": "LA/Baseline-LFCC-GMM/python/LFCC_pipeline.py"
+  },
+  {
+    "path": "DF/Baseline-LFCC-GMM/python/README.md",
+    "target": "LA/Baseline-LFCC-GMM/python/README.md"
+  },
+  {
+    "path": "DF/Baseline-CQCC-GMM/python/asvspoof2021_baseline.py",
+    "target": "LA/Baseline-CQCC-GMM/python/asvspoof2021_baseline.py"
+  },
+  {
+    "path": "DF/Baseline-CQCC-GMM/python/CQCC",
+    "target": "LA/Baseline-CQCC-GMM/python/CQCC"
+  },
+  {
+    "path": "DF/Baseline-CQCC-GMM/python/gmm.py",
+    "target": "LA/Baseline-CQCC-GMM/python/gmm.py"
+  },
+  {
+    "path": "DF/Baseline-CQCC-GMM/python/README.md",
+    "target": "LA/Baseline-CQCC-GMM/python/README.md"
+  }
+]
