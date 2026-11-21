@@ -8,9 +8,10 @@ from collections import Counter
 import numpy as np
 
 import la_small_run as baseline
+from .features import extract
 
 
-def prepare(data, root):
+def prepare(data, root, features="lfcc-spafe"):
     start = time.perf_counter()
     results = root / "results"
     results.mkdir(exist_ok=True)
@@ -51,7 +52,7 @@ def prepare(data, root):
             writer.writerow(("id", "label", "start", "stop"))
             for i, r in enumerate(rows):
                 frames = np.ascontiguousarray(
-                    baseline.gmm.extract_lfcc(str(folder / (r.audio_id + ".flac"))).T,
+                    extract(str(folder / (r.audio_id + ".flac")), features),
                     dtype=np.float64,
                 )
                 assert (
@@ -74,5 +75,6 @@ def prepare(data, root):
         f.name: hashlib.sha256(f.read_bytes()).hexdigest()
         for f in results.glob("*.txt")
     }
+    meta["features"] = features
     meta["feature_seconds"] = time.perf_counter() - start
     (results / "cache.json").write_text(json.dumps(meta, indent=2))

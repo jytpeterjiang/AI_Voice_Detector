@@ -29,14 +29,17 @@ def Deltas(x, width=3):
     return D[:, hlen*2:]
 
 
-def extract_lfcc(file, num_ceps=20, order_deltas=2, low_freq=0, high_freq=4000):
+def extract_lfcc(file, num_ceps=20, order_deltas=2, low_freq=0, high_freq=4000, true_band=False):
+    # The default true_band=False uses spafe's frequency axis, on which the nominal
+    # 0-4000 Hz filters cover the real 0-8000 Hz band of 16 kHz audio.
     sig, fs = sf.read(file)
     # put VAD here, if wanted
     lfccs = lfcc(sig=sig,
                  fs=fs,
                  num_ceps=num_ceps,
                  low_freq=low_freq,
-                 high_freq=high_freq).T
+                 high_freq=high_freq,
+                 true_band=true_band).T
     if order_deltas > 0:
         feats = list()
         feats.append(lfccs)

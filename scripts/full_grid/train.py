@@ -9,9 +9,11 @@ from sklearn.mixture import GaussianMixture
 
 import la_small_run as baseline
 from .backend import evaluate_blocks
+from .features import normalize
+from .verify import result_name
 
 
-def inputs(root, group):
+def inputs(root, group, normalization="none"):
     results = root / "results"
     meta = json.loads((results / "cache.json").read_text())
     with (results / f"{group}-frames.csv").open() as f:
@@ -26,7 +28,15 @@ def inputs(root, group):
     feat = np.zeros((len(x), 128), dtype=np.float64)
     feat[:, 0] = 1
     feat[:, 1:61] = x
-    np.square(x, out=feat[:, 61:121])
+    if normalization != "none":
+        starts = [int(r["start"]) for r in index] + [len(x)]
+        for a in range(0, len(index), 1000):
+            b = min(a + 1000, len(index))
+            lo, hi = starts[a], starts[b]
+            feat[lo:hi, 1:61] = normalize(
+                x[lo:hi], normalization, np.array(starts[a:b]) - lo
+            )
+    np.square(feat[:, 1:61], out=feat[:, 61:121])
     return feat, index
 
 
@@ -68,9 +78,9 @@ def check_numeric(feat, params, kernel):
     return float(np.max(abs(actual - reference)))
 
 
-def train_class(root, k, label, out, kernel):
+def train_class(root, k, label, out, kernel, normalization):
     results = root / "results"
-    feat, rows = inputs(root, label)
+    feat, rows = inputs(root, label, normalization)
     fixed = (results / f"init-{label}.txt").read_text().splitlines()
     chosen = rows[::10]
     assert [r["id"] for r in chosen] == fixed
@@ -122,23 +132,25 @@ def train_class(root, k, label, out, kernel):
     )
 
 
-def run(root, k, kernel):
+def run(root, k, kernel, seed=42, normalization="none"):
     results = root / "results"
     meta = json.loads((results / "cache.json").read_text())
-    out = results / f"k-{k}"
+    out = results / result_name(k, seed)
     out.mkdir()
-    np.random.seed(42)
+    np.random.seed(seed)
     models, details = {}, {}
     for label in ("bonafide", "spoof"):
-        models[label], details[label] = train_class(root, k, label, out, kernel)
-        print(k, label, details[label], flush=True)
+        models[label], details[label] = train_class(
+            root, k, label, out, kernel, normalization
+        )
+        print(k, seed, label, details[label], flush=True)
     arrays = {
         f"{label}_{key}": value
         for label, params in models.items()
         for key, value in zip(("weights", "means", "variances"), params, strict=True)
     }
     np.savez(out / "params.npz", **arrays)
-    feat, rows = inputs(root, "dev")
+    feat, rows = inputs(root, "dev", normalization)
     starts = np.array([int(r["start"]) for r in rows])
     lengths = np.array([int(r["stop"]) - int(r["start"]) for r in rows])
     dev_scores = []
@@ -155,7 +167,9 @@ def run(root, k, kernel):
     total = sum(v["init_seconds"] + v["em_seconds"] for v in details.values())
     summary = dict(
         k=k,
-        seed=42,
+        seed=seed,
+        features=meta.get("features", "lfcc-spafe"),
+        normalization=normalization,
         components_per_class=k,
         backend="accelerate" if kernel else "numpy",
         full_em_tol=0.001,
@@ -171,4 +185,4 @@ def run(root, k, kernel):
         training_seconds=total,
     )
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
-    print("COMPLETE", k, 100 * eer, total, flush=True)
+    print("COMPLETE", k, seed, 100 * eer, total, flush=True)

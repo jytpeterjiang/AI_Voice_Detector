@@ -5,6 +5,27 @@ from scipy.fft import dct
 import numpy as np
 
 
+def true_band_filter_banks(nfilts, nfft, fs, low_freq, high_freq):
+    """
+    Triangular linear filters of spafe's "constant" scale on the real FFT axis.
+
+    spafe 0.3.3 labels the nfft//2+1 FFT bins with linspace(low_freq, high_freq),
+    not with their real frequencies k*fs/nfft. With fs=16000, low_freq=0 and
+    high_freq=4000 its 70 filters therefore cover the real 0-8000 Hz band.
+    Here the band edges are real frequencies: bins outside
+    [low_freq, high_freq] get zero weight.
+    """
+    freqs = np.arange(nfft // 2 + 1) * fs / nfft
+    edges = low_freq + (high_freq - low_freq) / (nfilts + 1) * np.arange(nfilts + 2)
+    fbank = np.zeros((nfilts, nfft // 2 + 1))
+    for j, (lower, center, upper) in enumerate(zip(edges[:-2], edges[1:-1], edges[2:])):
+        left = (freqs >= lower) & (freqs <= center)
+        fbank[j, left] = (freqs[left] - lower) / (center - lower)
+        right = (freqs >= center) & (freqs <= upper)
+        fbank[j, right] = (upper - freqs[right]) / (upper - center)
+    return fbank
+
+
 def lfcc(sig,
          fs=16000,
          num_ceps=20,
@@ -19,7 +40,8 @@ def lfcc(sig,
          high_freq=None,
          scale="constant",
          dct_type=2,
-         normalize=0):
+         normalize=0,
+         true_band=False):
     """
     Compute the linear-frequency cepstral coefﬁcients (GFCC features) from an audio signal.
     Args:
@@ -56,6 +78,8 @@ def lfcc(sig,
                                  Default is 22.
         normalize        (int) : apply normalization if 1.
                                  Default is 0.
+        true_band       (bool) : place the filters on the real FFT frequency axis.
+                                 Default is False (spafe axis, see true_band_filter_banks).
     Returns:
         (array) : 2d array of LFCC features (num_frames x num_ceps)
     """
@@ -91,12 +115,21 @@ def lfcc(sig,
     abs_fft_values = np.abs(fourrier_transform)**2
 
     #  -> x linear-fbanks
-    linear_fbanks_mat, _ = linear_filter_banks(nfilts=nfilts,
-                                            nfft=nfft,
-                                            fs=fs,
-                                            low_freq=low_freq,
-                                            high_freq=high_freq,
-                                            scale=scale)
+    if true_band:
+        if scale != "constant":
+            raise ValueError("true_band supports only the constant filter scale")
+        linear_fbanks_mat = true_band_filter_banks(nfilts=nfilts,
+                                                   nfft=nfft,
+                                                   fs=fs,
+                                                   low_freq=low_freq,
+                                                   high_freq=high_freq)
+    else:
+        linear_fbanks_mat, _ = linear_filter_banks(nfilts=nfilts,
+                                                nfft=nfft,
+                                                fs=fs,
+                                                low_freq=low_freq,
+                                                high_freq=high_freq,
+                                                scale=scale)
 
     features = np.dot(abs_fft_values, linear_fbanks_mat.T)
     
