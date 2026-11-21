@@ -6,7 +6,12 @@ import json
 import math
 
 
-def verify(results, components, write_table=False):
+def result_name(k, seed=42):
+    # Seed 42 keeps the archived folder names.
+    return f"k-{k}" if seed == 42 else f"k-{k}-seed-{seed}"
+
+
+def verify(results, components, seeds=(42,), write_table=False):
     meta = json.loads((results / "cache.json").read_text())
     for filename, expected in meta["sha256"].items():
         assert hashlib.sha256((results / filename).read_bytes()).hexdigest() == expected
@@ -26,11 +31,13 @@ def verify(results, components, write_table=False):
         assert selected == (results / f"init-{label}.txt").read_text().splitlines()
 
     table = []
-    for k in components:
-        folder = results / f"k-{k}"
+    with_seed = list(seeds) != [42]
+    for k, seed in ((k, seed) for k in components for seed in seeds):
+        folder = results / result_name(k, seed)
         run = json.loads((folder / "summary.json").read_text())
-        assert run["k"] == k and run["seed"] == 42 and run["dev_trials"] == len(ids)
+        assert run["k"] == k and run["seed"] == seed and run["dev_trials"] == len(ids)
         assert run["sha256"] == meta["sha256"]
+        assert run.get("features", "lfcc-spafe") == meta.get("features", "lfcc-spafe")
         pairs = [
             line.split() for line in (folder / "scores.txt").read_text().splitlines()
         ]
@@ -51,6 +58,7 @@ def verify(results, components, write_table=False):
         assert abs(eer * 100 - run["eer_percent"]) < 1e-10
         row = {
             "K": k,
+            **({"seed": seed} if with_seed else {}),
             "dev_utterances": len(values),
             "dev_eer_percent": eer * 100,
             "false_rejections_at_eer": counts[0],
@@ -86,11 +94,13 @@ def verify(results, components, write_table=False):
             writer.writerows(table)
     else:
         with (results / "comparison.csv").open() as stream:
-            reported = {int(row["K"]): row for row in csv.DictReader(stream)}
+            reported = {
+                (int(row["K"]), int(row.get("seed", 42))): row
+                for row in csv.DictReader(stream)
+            }
         for row in table:
-            assert all(
-                float(reported[row["K"]][key]) == value for key, value in row.items()
-            )
+            saved = reported[row["K"], row.get("seed", 42)]
+            assert all(float(saved[key]) == value for key, value in row.items())
     print(
         "Verified",
         len(table),
@@ -101,6 +111,7 @@ def verify(results, components, write_table=False):
     for row in table:
         print(
             row["K"],
+            row.get("seed", 42),
             row["dev_eer_percent"],
             row["bonafide_em_rounds"],
             row["spoof_em_rounds"],

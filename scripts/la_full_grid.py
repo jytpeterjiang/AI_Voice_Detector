@@ -7,6 +7,9 @@ from pathlib import Path
 from full_grid.verify import verify
 
 GRID = (2, 4, 8, 16, 32, 64, 128, 256, 512)
+# Defaults reproduce the archived grid. See full_grid/features.py.
+FEATURES = ("lfcc-spafe", "lfcc-4k")
+NORMALIZATIONS = ("none", "cms", "cmvn")
 
 
 def main():
@@ -24,19 +27,32 @@ def main():
     train.add_argument(
         "--backend", choices=("auto", "accelerate", "numpy"), default="auto"
     )
+    train.add_argument(
+        "--features",
+        choices=FEATURES,
+        default=FEATURES[0],
+        help="lfcc-spafe: archived LFCC, real 0-8000 Hz; lfcc-4k: real 0-4000 Hz",
+    )
+    train.add_argument(
+        "--normalization",
+        choices=NORMALIZATIONS,
+        default=NORMALIZATIONS[0],
+        help="Per-utterance cms or cmvn, recorded with each model",
+    )
     check = commands.add_parser(
         "verify", help="Recompute EER and stopping rounds from result files"
     )
     check.add_argument("--results", type=Path, required=True)
     for command in (train, check):
         command.add_argument("--k", type=int, choices=GRID, nargs="+", default=GRID)
+        command.add_argument("--seed", type=int, nargs="+", default=[42])
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run without Python -O to enable numerical and protocol checks.")
-    if len(set(args.k)) != len(args.k):
-        parser.error("Supply each K once.")
+    if len(set(args.k)) != len(args.k) or len(set(args.seed)) != len(args.seed):
+        parser.error("Supply each K and seed once.")
     if args.command == "verify":
-        verify(args.results, args.k)
+        verify(args.results, args.k, args.seed)
         return
 
     for name in (
@@ -57,12 +73,13 @@ def main():
         parser.error(f"Missing protocol directory under {data}")
     root.mkdir(parents=True, exist_ok=False)
     kernel = build_kernel(args.backend, root)
-    prepare(data, root)
+    prepare(data, root, args.features)
     for k in args.k:
-        run(root, k, kernel)
+        for seed in args.seed:
+            run(root, k, kernel, seed, args.normalization)
     results = root / "results"
-    verify(results, args.k, write_table=True)
-    check_audio(data, results, args.k)
+    verify(results, args.k, args.seed, write_table=True)
+    check_audio(data, results, args.k, args.seed)
 
 
 if __name__ == "__main__":
