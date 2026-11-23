@@ -1,0 +1,6 @@
+# 这些脚本要在集群（Linux）上直接执行，检出必须是 LF。
+# 本仓库 core.autocrlf 开着，不加这几行 Windows 上检出会变 CRLF，
+# 于是 sbatch / bash 会报 $'\r': command not found。
+*.sh    text eol=lf
+*.slurm text eol=lf
+*.py    text eol=lf
