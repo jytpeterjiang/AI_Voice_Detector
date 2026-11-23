@@ -32,9 +32,9 @@ def load_models(k, folder=None):
     if folder is None:
         folder = EXPERIMENTS / f"la-full-k-grid/results/k-{k}"
         metrics = EXPERIMENTS / f"la2021-lfcc-gmm/k-{k}/metrics.json"
-        if hashlib.sha256((folder / "params.npz").read_bytes()).hexdigest() != json.loads(metrics.read_text())["model_sha256"]:
+        if hashlib.sha256((folder / "params.npz").read_bytes()).hexdigest() != json.loads(metrics.read_text(encoding="utf-8"))["model_sha256"]:
             raise ValueError(f"Frozen model hash mismatch for K={k}")
-    summary = json.loads((Path(folder) / "summary.json").read_text())
+    summary = json.loads((Path(folder) / "summary.json").read_text(encoding="utf-8"))
     k = summary["k"]
     CONFIG.update(features=summary.get("features", "lfcc-spafe"),
                   normalization=summary.get("normalization", "none"))
@@ -71,7 +71,7 @@ def main():
     if args.output.exists() or args.workers < 1:
         parser.error("Supply a new output path and a positive worker count.")
     protocol = args.keys / "LA/CM/trial_metadata.txt"
-    ids = [line.split()[1] for line in protocol.read_text().splitlines()]
+    ids = [line.split()[1] for line in protocol.read_text(encoding="utf-8").splitlines()]
     audio = {p.stem for p in args.audio_dir.glob("*.flac")}
     if len(ids) != 181566 or len(audio) != len(ids) or set(ids) != audio:
         raise ValueError("Incomplete or mismatched LA protocol and audio")

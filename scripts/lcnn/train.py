@@ -8,13 +8,18 @@ is kept; training stops after --patience epochs without improvement or at --epoc
 
 Each epoch is a pure function of (seed, epoch) and the weights before it, and a checkpoint
 is written after every epoch, so an interrupted run resumes at the last finished epoch.
+
+summary.json records where a seed was trained (device type, operating system, Python, torch
+and the code commit) but no host name, user name or absolute path.
 """
 
 import csv
 import json
 import os
 import platform
+import subprocess
 import time
+import warnings
 from pathlib import Path
 
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # deterministic cuBLAS
@@ -45,13 +50,72 @@ def pick_device(name="auto"):
             name = "mps"
         else:
             name = "cpu"
-    return torch.device(name)
+    device = torch.device(name)
+    if device.type == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError(f"--device {name}: torch {torch.__version__} sees no CUDA device "
+                           f"(built for CUDA {torch.version.cuda}); install a CUDA build of torch "
+                           "as described on pytorch.org, or pass --device cpu")
+    if device.type == "mps" and not (getattr(torch.backends, "mps", None)
+                                     and torch.backends.mps.is_available()):
+        raise RuntimeError(f"--device {name}: Apple MPS is not available")
+    return device
 
 
 def deterministic(device):
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.deterministic = True
     torch.use_deterministic_algorithms(True, warn_only=True)
+
+
+DETERMINISM_ALERT = "does not have a deterministic implementation"
+
+
+def nondeterministic_ops(device, frames, dropout):
+    """Operations of a training step and a scoring pass without a deterministic implementation.
+
+    deterministic() keeps warn_only=True, so such an operation runs anyway and only warns. This
+    probe runs one Adam step and one scoring pass of a throw-away model on device, before the
+    seed is set, so the weights and random streams of the run are untouched. A non-empty
+    result (logged and stored in summary.json) means reruns on this device may differ slightly.
+    """
+    model = LCNN(data.DIM, dropout).to(device)
+    optimizer = torch.optim.Adam(model.parameters())
+    x = torch.linspace(-2, 2, 2 * frames * data.DIM).reshape(2, frames, data.DIM).to(device)
+    loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(2.0, device=device))
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        model.train()
+        loss = loss_fn(model(x), torch.tensor([1.0, 0.0], device=device))
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        optimizer.step()
+        with torch.no_grad():
+            model.eval()
+            model(x).cpu()
+    found = set()
+    for w in caught:
+        text = str(w.message)
+        if DETERMINISM_ALERT in text:
+            found.add(text.split(DETERMINISM_ALERT)[0].strip())
+        else:
+            warnings.warn_explicit(w.message, w.category, w.filename, w.lineno)
+    return sorted(found)
+
+
+def code_commit():
+    """(HEAD commit, whether tracked files under scripts/ differ from it), or (None, None)."""
+    def git(*args):
+        result = subprocess.run(["git", "-C", str(data.ROOT), *args], capture_output=True,
+                                encoding="utf-8", errors="replace", timeout=60)
+        return result.stdout.strip() if result.returncode == 0 else None
+    try:
+        commit = git("rev-parse", "--verify", "HEAD")
+        changes = git("status", "--porcelain", "--untracked-files=no", "--", "scripts")
+    except (OSError, subprocess.SubprocessError):
+        return None, None
+    if not commit or len(commit) != 40:
+        return None, None
+    return commit, None if changes is None else bool(changes)
 
 
 @torch.no_grad()
@@ -151,6 +215,10 @@ def run(run_dir, seed, inputs, hyper, device, resume=False, log=print):
         target.write_bytes(source.read_bytes())
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     deterministic(device)
+    unsupported = nondeterministic_ops(device, hyper["frames"], hyper["dropout"])
+    if unsupported:
+        log(name, f"WARNING: no deterministic {device.type} implementation of", ", ".join(unsupported),
+            "- training continues; reruns on this device may differ slightly")
 
     torch.manual_seed(seed)
     model = LCNN(data.DIM, hyper["dropout"]).to(device)
@@ -219,11 +287,12 @@ def run(run_dir, seed, inputs, hyper, device, resume=False, log=print):
     dev = score_group(model, inputs.dev, hyper["frames"], hyper["eval_batch_frames"], device)
     data.write_dev_scores(folder / "scores.txt", inputs.dev.ids, dev)
     dev_eer, threshold = data.eer(dev, inputs.dev.labels)
-    with (folder / "history.csv").open("w", newline="") as stream:
+    with (folder / "history.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, HISTORY, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         writer.writerows(state["history"])
     best_row = state["history"][state["best_epoch"] - 1]
+    commit, modified = code_commit()
     summary = {
         "classifier": "lcnn", "seed": seed, "features": data.FEATURES,
         "normalization": data.NORMALIZATION, **{k: hyper[k] for k in HYPER},
@@ -235,9 +304,10 @@ def run(run_dir, seed, inputs, hyper, device, resume=False, log=print):
         "sha256": {name: data.sha256(results / name) for name in inputs.protocols},
         "caches": inputs.caches, "params_sha256": data.sha256(folder / "params.npz"),
         "device": device.type, "torch": torch.__version__, "python": platform.python_version(),
-        "training_seconds": state["train_seconds"],
+        "os": platform.system(), "commit": commit, "scripts_modified": modified,
+        "nondeterministic_ops": unsupported, "training_seconds": state["train_seconds"],
     }
-    (folder / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (folder / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     log(name, "selected epoch", state["best_epoch"], f"{key} {state['best']:.4f}",
         f"Dev EER {dev_eer:.4f}%", "stopped by", stopped)
     return folder
@@ -245,7 +315,7 @@ def run(run_dir, seed, inputs, hyper, device, resume=False, log=print):
 
 def load_model(folder, device):
     folder = Path(folder)
-    summary = json.loads((folder / "summary.json").read_text())
+    summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
     if (summary.get("classifier"), summary.get("features"), summary.get("normalization")) != (
             "lcnn", data.FEATURES, data.NORMALIZATION):
         raise ValueError(f"{folder} is not an lfcc-4k + cmvn LCNN model")

@@ -7,6 +7,9 @@ come from la2021_verify.py --write on the score file written by score, as for th
 Run layout (mirrors docs/experiments/<set>/): <run>/results/{train,dev}.txt,
 <run>/results/lcnn-seed-<seed>/{params.npz,summary.json,scores.txt,history.csv},
 <run>/la2021/lcnn-seed-<seed>/scores.txt.gz and <run>/checkpoints/ for resuming.
+
+seed runs train, the 2021 score and the 2021 metrics for one seed and collects the files to
+hand back in <run>/handback/ (see lcnn/handback.py).
 """
 
 import argparse
@@ -28,6 +31,18 @@ def add_caches(command, la2021_required):
     command.add_argument("--la2021-cache", type=Path, required=la2021_required, help="2021 LA cache")
     command.add_argument("--keys", type=Path, required=la2021_required,
                          help="Official keys directory containing LA/")
+
+
+def add_training(command):
+    command.add_argument("--dev-codec-cache", type=Path, help="Optional codec copy of 2019 Dev (group dev)")
+    command.add_argument("--run-dir", type=Path, required=True)
+    command.add_argument("--device", default="auto", help="auto (cuda, mps, cpu), cuda, cuda:1, mps or cpu")
+    command.add_argument("--resume", action="store_true", help="Continue from checkpoints/<name>/last.pt")
+    for key, value in DEFAULTS.items():
+        kind = {float: float, str: str}.get(type(value), int)
+        extra = {"choices": ("progress", "dev", "dev-codec")} if key == "select" else (
+            {"choices": ("balanced", "none")} if key == "class_weight" else {})
+        command.add_argument("--" + key.replace("_", "-"), type=kind, default=value, **extra)
 
 
 def main():
@@ -52,16 +67,14 @@ def main():
 
     train = commands.add_parser("train", help="Train, select and export LCNN seeds")
     add_caches(train, la2021_required=False)
-    train.add_argument("--dev-codec-cache", type=Path, help="Optional codec copy of 2019 Dev (group dev)")
-    train.add_argument("--run-dir", type=Path, required=True)
     train.add_argument("--seed", type=int, nargs="+", default=[42])
-    train.add_argument("--device", default="auto", help="auto (cuda, mps, cpu), cuda, cuda:1, mps or cpu")
-    train.add_argument("--resume", action="store_true", help="Continue from checkpoints/<name>/last.pt")
-    for key, value in DEFAULTS.items():
-        kind = {float: float, str: str}.get(type(value), int)
-        extra = {"choices": ("progress", "dev", "dev-codec")} if key == "select" else (
-            {"choices": ("balanced", "none")} if key == "class_weight" else {})
-        train.add_argument("--" + key.replace("_", "-"), type=kind, default=value, **extra)
+    add_training(train)
+
+    one = commands.add_parser("seed", help="Train one seed, score all 2021 LA trials, write metrics "
+                              "and collect <run>/handback/ (for runs on other machines)")
+    add_caches(one, la2021_required=True)
+    one.add_argument("--seed", type=int, required=True)
+    add_training(one)
 
     score = commands.add_parser("score", help="Score 2019 Dev or all 181,566 2021 LA trials")
     score.add_argument("--model", type=Path, required=True, help="<run>/results/lcnn-seed-<seed>")
@@ -100,19 +113,29 @@ def main():
     from lcnn import data, train as trainer
 
     device = trainer.pick_device(args.device)
-    if args.command == "train":
+    if args.command in ("train", "seed"):
+        seeds = args.seed if args.command == "train" else [args.seed]
         hyper = {key: getattr(args, key) for key in DEFAULTS}
         if args.select == "progress" and not (args.la2021_cache and args.keys):
             parser.error("--select progress needs --la2021-cache and --keys")
-        if len(set(args.seed)) != len(args.seed) or args.frames < 16:
+        if len(set(seeds)) != len(seeds) or args.frames < 16:
             parser.error("Supply each seed once and --frames >= 16")
+        if args.command == "seed":
+            import la2021_verify  # noqa: F401  (pandas, matplotlib: fail before training, not after)
+            from lcnn import handback
+        log = lambda *a: print(*a, flush=True)  # noqa: E731
         inputs = trainer.Inputs(args.data_root, args.train_cache, args.dev_cache or args.train_cache,
                                 args.la2021_cache, args.keys, args.dev_codec_cache, args.train_limit)
         print("device", device, "train utterances", len(inputs.train),
               "selection sets", {k: len(v) for k, v in inputs.sets.items()}, flush=True)
-        for seed in args.seed:
-            trainer.run(args.run_dir, seed, inputs, hyper, device, args.resume,
-                        log=lambda *a: print(*a, flush=True))
+        for seed in seeds:
+            folder = trainer.run(args.run_dir, seed, inputs, hyper, device, args.resume, log=log)
+        if args.command == "seed":
+            scores = args.run_dir / "la2021" / folder.name / "scores.txt.gz"
+            if not scores.exists():
+                handback.score_la2021(folder, args.la2021_cache, args.keys, scores, device)
+                log("wrote", data.LA2021_TRIALS, "scores to", scores)
+            handback.collect(args.run_dir, args.seed, args.keys, hyper == DEFAULTS, log=log)
         return
 
     if args.output.exists():

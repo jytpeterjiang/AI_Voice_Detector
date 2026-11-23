@@ -82,7 +82,7 @@ def scan_rates(bona, spoof, c012):
 
 
 def model_config(model):
-    summary = json.loads((model / "summary.json").read_text())
+    summary = json.loads((model / "summary.json").read_text(encoding="utf-8"))
     if summary.get("classifier", "gmm") != "gmm":
         return {"classifier": summary["classifier"], "seed": summary["seed"],
                 "features": summary["features"], "normalization": summary["normalization"]}
@@ -115,10 +115,10 @@ def write(folder, rows, keys):
         "model_sha256": hashlib.sha256((model / "params.npz").read_bytes()).hexdigest(),
         "model": relative(model), **model_config(model),
     }
-    (folder / "metrics.json").write_text(json.dumps(metrics, indent=2, default=float) + "\n")
+    (folder / "metrics.json").write_text(json.dumps(metrics, indent=2, default=float) + "\n", encoding="utf-8", newline="\n")
     wrong = (trials.score > threshold) != (trials.label == "bonafide")
     trials.loc[wrong, ["attack", "codec", "transmission", "label", "score"]].to_csv(
-        folder / "errors.csv.gz", lineterminator="\n")
+        folder / "errors.csv.gz", lineterminator="\n", compression={"method": "gzip", "mtime": 0})
     independent = scan_rates(bona.to_numpy(), spoof.to_numpy(), load_C012_dict(keys / "LA/LA-C012-eval.npy")["Pooled"]["Pooled"])
     dev, rule = dev_threshold(model)
     verification = {
@@ -130,13 +130,13 @@ def write(folder, rows, keys):
         "eval_FRR_percent_at_dev_threshold": 100 * np.mean(bona <= dev),
         "eval_FAR_percent_at_dev_threshold": 100 * np.mean(spoof > dev),
     }
-    (folder / "verification.json").write_text(json.dumps(verification, indent=2, default=float) + "\n")
+    (folder / "verification.json").write_text(json.dumps(verification, indent=2, default=float) + "\n", encoding="utf-8", newline="\n")
 
 
 def check_operating_points(folder, trials, metrics):
     model = model_folder(folder)
     threshold, rule = dev_threshold(model)
-    verified = json.loads((folder / "verification.json").read_text())
+    verified = json.loads((folder / "verification.json").read_text(encoding="utf-8"))
     close(threshold, verified["dev_threshold"])
     if rule != verified["dev_threshold_rule"]:
         raise ValueError(f"Unexpected Dev threshold rule for {folder}")
@@ -173,7 +173,7 @@ def verify(keys, folders):
     rows = protocol(keys)
     directory = EXPERIMENTS / "la2021-lfcc-gmm"
     manifest_path = directory / "pcm-manifest.csv.gz"
-    audit = json.loads((directory / "pcm-audit.json").read_text())
+    audit = json.loads((directory / "pcm-audit.json").read_text(encoding="utf-8"))
     with gzip.open(manifest_path, "rb") as manifest:
         if hashlib.sha256(manifest.read()).hexdigest() != audit["manifest_sha256"]:
             raise ValueError("PCM verification manifest hash mismatch")
@@ -195,7 +195,7 @@ def verify(keys, folders):
             raise ValueError(f"Unexpected trial order for {name}")
         trials = rows.loc[rows.subset == "eval"].copy()
         trials["score"] = scores
-        metrics = json.loads((folder / "metrics.json").read_text())
+        metrics = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
         bona = trials.score[trials.label == "bonafide"].to_numpy()
         spoof = trials.score[trials.label == "spoof"].to_numpy()
         eer, threshold = compute_eer(bona, spoof)

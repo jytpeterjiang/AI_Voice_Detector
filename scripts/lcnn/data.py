@@ -14,6 +14,7 @@ after `la_lcnn.py check-cache` has compared them with freshly extracted features
 import csv
 import gzip
 import hashlib
+import io
 import json
 import os
 import sys
@@ -68,7 +69,7 @@ class Group:
 
 
 def cache_info(cache_dir, group=None):
-    meta = json.loads((Path(cache_dir) / "cache.json").read_text())
+    meta = json.loads((Path(cache_dir) / "cache.json").read_text(encoding="utf-8"))
     name = meta.get("features", meta.get("feature_set"))
     if name not in FEATURE_ALIASES:
         raise ValueError(f"{cache_dir}: features {name!r} are not {FEATURES}")
@@ -89,7 +90,7 @@ def open_group(cache_dir, group=None):
     if path.stat().st_size != info["frames"] * DIM * 4:
         raise ValueError(f"{path}: {path.stat().st_size} bytes, expected {info['frames']} frames")
     x = np.memmap(path, mode="r", dtype=np.float32, shape=(info["frames"], DIM))
-    with open(Path(cache_dir) / info["index_file"], newline="") as stream:
+    with open(Path(cache_dir) / info["index_file"], encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
     key = "id" if "id" in rows[0] else "trial_id"
     starts = np.array([int(r["start"]) for r in rows], dtype=np.int64)
@@ -104,7 +105,7 @@ def open_group(cache_dir, group=None):
 
 def read_protocol_2019(path):
     """(speaker, id, -, attack, label) rows of an official 2019 LA CM protocol."""
-    rows = [line.split() for line in Path(path).read_text().splitlines() if line.strip()]
+    rows = [line.split() for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
     if any(len(r) != 5 or r[4] not in LABELS for r in rows):
         raise ValueError(f"{path}: not a five-column CM protocol")
     return rows
@@ -118,7 +119,7 @@ def protocol_2019(data_root, split):
 def read_trials_2021(keys):
     """Rows of LA/CM/trial_metadata.txt as dicts, in protocol order."""
     names = ("speaker", "trial_id", "codec", "transmission", "attack", "label", "trim", "subset")
-    lines = (Path(keys) / "LA/CM/trial_metadata.txt").read_text().splitlines()
+    lines = (Path(keys) / "LA/CM/trial_metadata.txt").read_text(encoding="utf-8").splitlines()
     rows = [dict(zip(names, line.split())) for line in lines if line.strip()]
     if len(rows) != LA2021_TRIALS or any(len(r) != len(names) for r in rows):
         raise ValueError("Unexpected 2021 LA trial metadata")
@@ -235,16 +236,20 @@ def write_dev_scores(path, ids, scores):
     if not np.isfinite(scores).all():
         raise ValueError("Non-finite Dev score")
     text = "".join(f"{i} {float(v)!r}\n" for i, v in zip(ids, scores))
-    _atomic(path, lambda temp: temp.write_text(text, newline="\n"), "w")
+    _atomic(path, lambda temp: temp.write_text(text, encoding="ascii", newline="\n"), "wb")
 
 
 def write_2021_scores(path, ids, scores):
-    """Gzip 2021 scores in the la2021_score.py format: '<trial> <%.17g>' per line."""
+    """Gzip 2021 scores in the la2021_score.py format: '<trial> <%.17g>' per line.
+
+    The gzip header holds no file name and time stamp, so equal scores give equal bytes.
+    """
     if len(ids) != LA2021_TRIALS or not np.isfinite(scores).all():
         raise ValueError("Need finite scores for all 181,566 trials")
 
     def write(temp):
-        with gzip.open(temp, "wt", encoding="ascii", newline="\n") as out:
+        with (open(temp, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as packed,
+              io.TextIOWrapper(packed, encoding="ascii", newline="\n") as out):
             for trial, value in zip(ids, scores):
                 out.write(f"{trial} {float(value):.17g}\n")
     _atomic(path, write, "wb")

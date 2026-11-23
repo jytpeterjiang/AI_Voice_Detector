@@ -51,7 +51,7 @@ def _write_group(paths, extractor, out_dir, stem, rows, columns, workers):
     """Extract in order; rows[i] are the index columns written before start, stop."""
     offset = 0
     with ((out_dir / f"{stem}.bin").open("wb") as out,
-          (out_dir / f"{stem}-index.csv").open("w", newline="") as stream,
+          (out_dir / f"{stem}-index.csv").open("w", encoding="utf-8", newline="") as stream,
           multiprocessing.get_context("spawn").Pool(workers) as pool):
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow((*columns, "start", "stop"))
@@ -81,7 +81,7 @@ def prepare_2019(data_root, out_dir, workers=6, limit=None):
         print(group, groups[group], flush=True)
     meta = {"features": data.FEATURES, "groups": groups, "limit": limit,
             "build_seconds": time.perf_counter() - start, "workers": workers}
-    (out_dir / "cache.json").write_text(json.dumps(meta, indent=2) + "\n")
+    (out_dir / "cache.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def prepare_2021(audio_dir, keys, out_dir, workers=6, limit=None):
@@ -97,7 +97,7 @@ def prepare_2021(audio_dir, keys, out_dir, workers=6, limit=None):
                         ("trial_id",), workers)
     meta = {"features": data.FEATURES, **info, "order": "LA/CM/trial_metadata.txt", "limit": limit,
             "build_seconds": time.perf_counter() - start, "workers": workers}
-    (out_dir / "cache.json").write_text(json.dumps(meta, indent=2) + "\n")
+    (out_dir / "cache.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def _sample(n, count, seed):
@@ -145,4 +145,4 @@ def check_2021(cache_dir, audio_dir, keys, count=20, seed=0):
 
 
 def cache_info_limit(cache_dir):
-    return json.loads((Path(cache_dir) / "cache.json").read_text()).get("limit")
+    return json.loads((Path(cache_dir) / "cache.json").read_text(encoding="utf-8")).get("limit")
