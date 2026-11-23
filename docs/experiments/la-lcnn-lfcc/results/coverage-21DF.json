@@ -1,0 +1,27 @@
+{
+ "track": "DF",
+ "shards": 80,
+ "scored": 611829,
+ "keys_total": 611829,
+ "missing": 0,
+ "extra": 0,
+ "duplicates": 0,
+ "per_subset": {
+  "progress": [
+   59325,
+   53557,
+   5768
+  ],
+  "eval": [
+   533928,
+   519059,
+   14869
+  ],
+  "hidden": [
+   18576,
+   16596,
+   1980
+  ]
+ },
+ "missing_head": []
+}

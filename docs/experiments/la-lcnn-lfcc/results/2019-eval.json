@@ -1,0 +1,12 @@
+[
+ {
+  "set": "eval(in-domain)",
+  "n_bona": 7355,
+  "n_spoof": 63882,
+  "eer": 10.972,
+  "tpr_at_fpr1": 0.3054,
+  "eer_threshold": 3.8428,
+  "acc_at_dev_thr": 0.7753,
+  "fpr_at_dev_thr": 0.2487
+ }
+]

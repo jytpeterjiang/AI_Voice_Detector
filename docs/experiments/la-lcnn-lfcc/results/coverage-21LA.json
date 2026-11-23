@@ -1,0 +1,27 @@
+{
+ "track": "LA",
+ "shards": 24,
+ "scored": 181566,
+ "keys_total": 181566,
+ "missing": 0,
+ "extra": 0,
+ "duplicates": 0,
+ "per_subset": {
+  "eval": [
+   148176,
+   133360,
+   14816
+  ],
+  "progress": [
+   16464,
+   14788,
+   1676
+  ],
+  "hidden": [
+   16926,
+   14966,
+   1960
+  ]
+ },
+ "missing_head": []
+}
