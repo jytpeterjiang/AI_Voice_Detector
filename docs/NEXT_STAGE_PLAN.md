@@ -38,6 +38,7 @@ LFCC-GMM 路线已经收尾（状态见 [LA_SMALL_RUN_PLAN.md](LA_SMALL_RUN_PLAN
 - 训练、选模型、评测口径与 GMM 一致：2019 LA Train 训练，2021 LA eval 报告，使用同一套指标脚本。
 - 除合并 EER 外，重点比较“过电话信道后掉多少”（各编解码条件相对无编解码条件的变化）和固定阈值下的误拒率。
 - 组织方发布的官方分数文件直接作为参照行，不再自己训练 CQCC-GMM。这些数值应注明是用仓库同一套指标对组织方分数文件重算的。
+- 训练与打分脚本的使用说明见 [la2021-lfcc-4k-cmvn-lcnn](experiments/la2021-lfcc-4k-cmvn-lcnn/README.md)。
 
 参照行（2021 LA eval 合并 EER / min t-DCF）：
 

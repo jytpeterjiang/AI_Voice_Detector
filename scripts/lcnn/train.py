@@ -1,0 +1,254 @@
+"""Train one LCNN seed on the cached 2019 LA Train features, select it without 2021 eval.
+
+Every epoch the model scores the selection sets in eval mode: the 2021 LA progress subset
+(trials of the official trial_metadata.txt with subset == progress), the original 2019 Dev
+and, if given, a codec copy of 2019 Dev. The epoch with the lowest EER on the --select set
+is kept; training stops after --patience epochs without improvement or at --epochs.
+2021 eval trials are never scored here.
+
+Each epoch is a pure function of (seed, epoch) and the weights before it, and a checkpoint
+is written after every epoch, so an interrupted run resumes at the last finished epoch.
+"""
+
+import csv
+import json
+import os
+import platform
+import time
+from pathlib import Path
+
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # deterministic cuBLAS
+
+import numpy as np
+import torch
+from torch import nn
+
+from . import data
+from .model import LCNN, load_arrays, parameter_count, state_arrays
+
+SELECTION_SETS = ("progress", "dev", "dev-codec")
+HYPER = ("frames", "batch_size", "lr", "lr_step", "lr_gamma", "epochs", "patience", "select",
+         "class_weight", "dropout", "eval_batch_frames", "train_limit")
+HISTORY = ("epoch", "lr", "train_loss", "train_seconds", "progress_eer_percent", "dev_eer_percent",
+           "dev_codec_eer_percent", "dev_codec_pooled_eer_percent", "eval_seconds", "selected")
+
+
+def model_name(seed):
+    return f"lcnn-seed-{seed}"
+
+
+def pick_device(name="auto"):
+    if name == "auto":
+        if torch.cuda.is_available():
+            name = "cuda"
+        elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+            name = "mps"
+        else:
+            name = "cpu"
+    return torch.device(name)
+
+
+def deterministic(device):
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+    torch.use_deterministic_algorithms(True, warn_only=True)
+
+
+@torch.no_grad()
+def score_group(model, group, frames, max_frames, device):
+    """Logits of every utterance of a cached group, in group order."""
+    model.eval()
+    out = np.full(len(group), np.nan)
+    for indices, x in data.eval_batches(group, frames, max_frames):
+        out[indices] = model(torch.from_numpy(x).to(device)).float().cpu().numpy()
+    if not np.isfinite(out).all():
+        raise ValueError("Non-finite LCNN score")
+    return out
+
+
+class Inputs:
+    """Train and selection groups, checked against the official protocols."""
+
+    def __init__(self, data_root, train_cache, dev_cache, la2021_cache=None, keys=None,
+                 dev_codec_cache=None, train_limit=None):
+        train_rows = data.read_protocol_2019(data.protocol_2019(data_root, "train"))
+        dev_rows = data.read_protocol_2019(data.protocol_2019(data_root, "dev"))
+        parts = [data.check_2019(data.open_group(train_cache, label), train_rows, label)
+                 for label in data.LABELS]
+        if train_limit:
+            parts = [g.subset(np.linspace(0, len(g) - 1, min(train_limit, len(g))).astype(int))
+                     for g in parts]
+        # Both classes in one in-memory float32 array (1.4 GB for the full Train set).
+        frames = np.concatenate([np.asarray(g.raw(i)) for g in parts for i in range(len(g))])
+        lengths = np.concatenate([g.lengths for g in parts])
+        self.train = data.Group(frames, parts[0].ids + parts[1].ids, np.r_[0, np.cumsum(lengths)[:-1]],
+                                lengths, parts[0].labels + parts[1].labels)
+        self.targets = np.array([label == "bonafide" for label in self.train.labels])
+        self.dev = data.check_2019(data.open_group(dev_cache, "dev"), dev_rows)
+        self.sets = {"dev": self.dev}
+        if la2021_cache is not None:
+            rows = data.read_trials_2021(keys)
+            group = data.check_2021(data.open_group(la2021_cache), rows)
+            progress = [i for i, r in enumerate(rows) if r["subset"] == "progress"]
+            self.sets["progress"] = group.subset(progress)
+        if dev_codec_cache is not None:
+            codec = data.open_group(dev_codec_cache, "dev")
+            if codec.ids != self.dev.ids or codec.labels != self.dev.labels:
+                raise ValueError("Codec Dev copy is not in 2019 Dev protocol order")
+            self.sets["dev-codec"] = codec
+        self.protocols = {"train.txt": data.protocol_2019(data_root, "train"),
+                          "dev.txt": data.protocol_2019(data_root, "dev")}
+        self.caches = {name: data.sha256(Path(path) / "cache.json") for name, path in (
+            ("train", train_cache), ("dev", dev_cache), ("la2021", la2021_cache),
+            ("dev_codec", dev_codec_cache)) if path is not None}
+
+
+def evaluate(model, inputs, hyper, device):
+    start = time.perf_counter()
+    row, scores = {}, {}
+    for name, group in inputs.sets.items():
+        scores[name] = score_group(model, group, hyper["frames"], hyper["eval_batch_frames"], device)
+        if name != "dev-codec":
+            row[f"{name.replace('-', '_')}_eer_percent"] = data.eer(scores[name], group.labels)[0]
+    if "dev-codec" in scores:
+        row["dev_codec_eer_percent"] = data.eer(scores["dev-codec"], inputs.sets["dev-codec"].labels)[0]
+        row["dev_codec_pooled_eer_percent"] = data.eer(
+            np.r_[scores["dev"], scores["dev-codec"]], inputs.dev.labels * 2)[0]
+    row["eval_seconds"] = time.perf_counter() - start
+    return row, scores
+
+
+def selection_key(select):
+    return {"progress": "progress_eer_percent", "dev": "dev_eer_percent",
+            "dev-codec": "dev_codec_pooled_eer_percent"}[select]
+
+
+def _save(obj, path):
+    temp = path.with_suffix(".tmp")
+    torch.save(obj, temp)
+    os.replace(temp, path)
+
+
+def run(run_dir, seed, inputs, hyper, device, resume=False, log=print):
+    """Train or resume one seed; returns the results/<name> folder of the selected model."""
+    run_dir = Path(run_dir)
+    name = model_name(seed)
+    results = run_dir / "results"
+    folder, ckpt_dir = results / name, run_dir / "checkpoints" / name
+    if (folder / "summary.json").exists():
+        log(name, "already complete, skipped")
+        return folder
+    last = ckpt_dir / "last.pt"
+    if last.exists() and not resume:
+        raise FileExistsError(f"{last} exists; pass --resume to continue it")
+    if hyper["select"] not in inputs.sets:
+        raise ValueError(f"Selection set {hyper['select']} needs its cache")
+    results.mkdir(parents=True, exist_ok=True)
+    for filename, source in inputs.protocols.items():
+        target = results / filename
+        if target.exists() and target.read_bytes() != source.read_bytes():
+            raise ValueError(f"{target} differs from {source}")
+        target.write_bytes(source.read_bytes())
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    deterministic(device)
+
+    torch.manual_seed(seed)
+    model = LCNN(data.DIM, hyper["dropout"]).to(device)
+    optimizer = torch.optim.Adam(model.parameters(), lr=hyper["lr"])
+    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, hyper["lr_step"], hyper["lr_gamma"])
+    n_bona = int(inputs.targets.sum())
+    weight = (len(inputs.targets) - n_bona) / n_bona if hyper["class_weight"] == "balanced" else 1.0
+    loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(weight, device=device))
+    config = {"seed": seed, **{k: hyper[k] for k in HYPER}, "caches": inputs.caches,
+              "train_utterances": len(inputs.train), "pos_weight": weight}
+    state = {"epoch": 0, "history": [], "best_epoch": None, "best": float("inf"), "bad_epochs": 0,
+             "train_seconds": 0.0}
+    if last.exists():
+        saved = torch.load(last, map_location=device, weights_only=True)
+        if saved["config"] != config:
+            raise ValueError(f"{last} was written with a different configuration")
+        model.load_state_dict(saved["model"])
+        optimizer.load_state_dict(saved["optimizer"])
+        scheduler.load_state_dict(saved["scheduler"])
+        state = saved["state"]
+        log(name, "resumed after epoch", state["epoch"])
+    key = selection_key(hyper["select"])
+
+    while state["epoch"] < hyper["epochs"] and state["bad_epochs"] < hyper["patience"]:
+        epoch = state["epoch"] + 1
+        torch.manual_seed(seed * 1000 + epoch)  # dropout of this epoch
+        model.train()
+        start, total, count = time.perf_counter(), 0.0, 0
+        lr = optimizer.param_groups[0]["lr"]
+        for x, y in data.train_batches(inputs.train, inputs.targets, hyper["frames"],
+                                       hyper["batch_size"], seed, epoch):
+            x, y = torch.from_numpy(x).to(device), torch.from_numpy(y).to(device)
+            loss = loss_fn(model(x), y)
+            optimizer.zero_grad(set_to_none=True)
+            loss.backward()
+            optimizer.step()
+            total = total + loss.detach() * len(y)  # summed on the device, read once per epoch
+            count += len(y)
+        scheduler.step()
+        seconds = time.perf_counter() - start
+        row, _ = evaluate(model, inputs, hyper, device)
+        row = {"epoch": epoch, "lr": lr, "train_loss": float(total) / count, "train_seconds": seconds, **row}
+        improved = row[key] < state["best"]
+        row["selected"] = improved
+        if improved:
+            state.update(best=row[key], best_epoch=epoch, bad_epochs=0)
+            _save(model.state_dict(), ckpt_dir / "best.pt")
+        else:
+            state["bad_epochs"] += 1
+        state["epoch"] = epoch
+        state["train_seconds"] += seconds + row["eval_seconds"]
+        state["history"].append(row)
+        _save({"config": config, "model": model.state_dict(), "optimizer": optimizer.state_dict(),
+               "scheduler": scheduler.state_dict(), "state": state}, last)
+        log(name, f"epoch {epoch} loss {row['train_loss']:.4f}",
+            *(f"{k[:-12]} {row[k]:.3f}%" for k in row if k.endswith("_eer_percent")),
+            f"{seconds:.0f}+{row['eval_seconds']:.0f}s", "*" if improved else "")
+
+    stopped = "patience" if state["bad_epochs"] >= hyper["patience"] else "epochs"
+    model.load_state_dict(torch.load(ckpt_dir / "best.pt", map_location=device, weights_only=True))
+    folder.mkdir(exist_ok=True)
+    np.savez(folder / "params.npz", **state_arrays(model))
+    # Dev scores of the exported weights, reloaded as la_lcnn.py score would.
+    with np.load(folder / "params.npz", allow_pickle=False) as arrays:
+        model = load_arrays(LCNN(data.DIM, hyper["dropout"]), arrays).to(device)
+    dev = score_group(model, inputs.dev, hyper["frames"], hyper["eval_batch_frames"], device)
+    data.write_dev_scores(folder / "scores.txt", inputs.dev.ids, dev)
+    dev_eer, threshold = data.eer(dev, inputs.dev.labels)
+    with (folder / "history.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, HISTORY, extrasaction="ignore", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(state["history"])
+    best_row = state["history"][state["best_epoch"] - 1]
+    summary = {
+        "classifier": "lcnn", "seed": seed, "features": data.FEATURES,
+        "normalization": data.NORMALIZATION, **{k: hyper[k] for k in HYPER},
+        "pos_weight": weight, "optimizer": "Adam", "loss": "BCEWithLogits, bonafide = 1",
+        "parameters": parameter_count(model), "train_utterances": len(inputs.train),
+        "selected_epoch": state["best_epoch"], "epochs_run": state["epoch"], "stopped_by": stopped,
+        "selection_metric": key, "selection_value": state["best"], "selected_row": best_row,
+        "dev_trials": len(dev), "eer_percent": dev_eer, "threshold": threshold,
+        "sha256": {name: data.sha256(results / name) for name in inputs.protocols},
+        "caches": inputs.caches, "params_sha256": data.sha256(folder / "params.npz"),
+        "device": device.type, "torch": torch.__version__, "python": platform.python_version(),
+        "training_seconds": state["train_seconds"],
+    }
+    (folder / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    log(name, "selected epoch", state["best_epoch"], f"{key} {state['best']:.4f}",
+        f"Dev EER {dev_eer:.4f}%", "stopped by", stopped)
+    return folder
+
+
+def load_model(folder, device):
+    folder = Path(folder)
+    summary = json.loads((folder / "summary.json").read_text())
+    if (summary.get("classifier"), summary.get("features"), summary.get("normalization")) != (
+            "lcnn", data.FEATURES, data.NORMALIZATION):
+        raise ValueError(f"{folder} is not an lfcc-4k + cmvn LCNN model")
+    with np.load(folder / "params.npz", allow_pickle=False) as arrays:
+        model = load_arrays(LCNN(data.DIM, summary["dropout"]), arrays)
+    return model.to(device), summary
