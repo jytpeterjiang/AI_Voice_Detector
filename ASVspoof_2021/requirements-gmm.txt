@@ -1,0 +1,10 @@
+# GMM runtime and evaluation; tested with CPython 3.13.7 on Windows.
+# Optional neural baselines and standalone CQCC demos have separate dependencies.
+numpy==2.2.6
+scipy==1.15.3
+scikit-learn==1.6.1
+spafe==0.3.3
+soundfile==0.13.1
+pandas==2.2.3
+h5py==3.13.0
+matplotlib==3.10.3

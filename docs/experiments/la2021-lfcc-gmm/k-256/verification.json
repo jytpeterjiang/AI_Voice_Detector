@@ -1,0 +1,12 @@
+{
+  "verified_trial_scores": 181566,
+  "verified_eval_trials": 148176,
+  "independent_eer_percent": 28.98231746739205,
+  "independent_min_tDCF": 0.830076981463953,
+  "dev_threshold_rule": "midpoint between maximum Dev spoof and minimum Dev bonafide",
+  "dev_threshold": 0.973124021503935,
+  "eval_false_reject_at_dev_threshold": 8345,
+  "eval_false_accept_at_dev_threshold": 20254,
+  "eval_FRR_percent_at_dev_threshold": 56.32424406047516,
+  "eval_FAR_percent_at_dev_threshold": 15.1874625074985
+}

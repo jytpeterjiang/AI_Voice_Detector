@@ -2,9 +2,7 @@
 
 # **DS 4023: Machine Learning**
 
-# **202****6**** Autumn Course Project**
-
-# 
+# **2026 Autumn Course Project**
 
 # **Description:**
 

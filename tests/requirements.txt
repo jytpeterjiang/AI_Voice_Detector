@@ -1,0 +1,2 @@
+-r ../ASVspoof_2021/requirements-gmm.txt
+pytest==8.3.5
