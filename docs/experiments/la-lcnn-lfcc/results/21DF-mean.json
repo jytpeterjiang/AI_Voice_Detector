@@ -1,0 +1,24 @@
+{
+ "track": "DF",
+ "EER": {
+  "pooled": 27.23,
+  "per_condition": [
+   21.98,
+   37.53,
+   28.28,
+   26.35,
+   23.59,
+   20.98,
+   15.35,
+   30.88,
+   19.76
+  ],
+  "per_group": {
+   "Traditional": 25.52,
+   "Wav.Concat.": 17.22,
+   "Neural AR": 30.27,
+   "Neural non-AR": 28.65,
+   "Unknown": 22.44
+  }
+ }
+}

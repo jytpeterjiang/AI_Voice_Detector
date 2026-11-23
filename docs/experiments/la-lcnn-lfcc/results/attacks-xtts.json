@@ -1,0 +1,42 @@
+[
+ {
+  "set": "attack_A",
+  "n_bona": 20,
+  "n_spoof": 20,
+  "eer": 5.0,
+  "tpr_at_fpr1": 0.95,
+  "eer_threshold": 3.8484,
+  "acc_at_dev_thr": 0.8,
+  "fpr_at_dev_thr": 0.4
+ },
+ {
+  "set": "attack_B",
+  "n_bona": 60,
+  "n_spoof": 60,
+  "eer": 15.0,
+  "tpr_at_fpr1": 0.1,
+  "eer_threshold": 4.3872,
+  "acc_at_dev_thr": 0.6333,
+  "fpr_at_dev_thr": 0.7167
+ },
+ {
+  "set": "attack_C",
+  "n_bona": 60,
+  "n_spoof": 60,
+  "eer": 10.0,
+  "tpr_at_fpr1": 0.4167,
+  "eer_threshold": 3.8213,
+  "acc_at_dev_thr": 0.8833,
+  "fpr_at_dev_thr": 0.2167
+ },
+ {
+  "set": "attack_D",
+  "n_bona": 60,
+  "n_spoof": 60,
+  "eer": 8.333,
+  "tpr_at_fpr1": 0.8167,
+  "eer_threshold": 3.4432,
+  "acc_at_dev_thr": 0.8583,
+  "fpr_at_dev_thr": 0.2667
+ }
+]
