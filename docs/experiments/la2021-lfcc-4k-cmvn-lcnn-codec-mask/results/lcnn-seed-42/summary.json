@@ -1,0 +1,73 @@
+{
+  "classifier": "lcnn",
+  "seed": 42,
+  "features": "lfcc-4k",
+  "normalization": "cmvn",
+  "frames": 400,
+  "batch_size": 64,
+  "lr": 0.0003,
+  "lr_step": 10,
+  "lr_gamma": 0.5,
+  "epochs": 50,
+  "patience": 10,
+  "select": "progress",
+  "class_weight": "balanced",
+  "dropout": 0.7,
+  "eval_batch_frames": 51200,
+  "train_limit": null,
+  "pos_weight": 8.837209302325581,
+  "optimizer": "Adam",
+  "loss": "BCEWithLogits, bonafide = 1",
+  "augment": {
+    "codec_aug_p": 0.5,
+    "time_masks": 2,
+    "time_mask_max": 40,
+    "ceps_masks": 2,
+    "ceps_mask_max": 3,
+    "codec_copies": {
+      "alaw": 6345,
+      "g722": 6345,
+      "opus": 6345,
+      "ulaw": 6345
+    }
+  },
+  "parameters": 269729,
+  "train_utterances": 25380,
+  "selected_epoch": 20,
+  "epochs_run": 30,
+  "stopped_by": "patience",
+  "selection_metric": "progress_eer_percent",
+  "selection_value": 8.700347569434806,
+  "selected_row": {
+    "epoch": 20,
+    "lr": 0.00015,
+    "train_loss": 0.03790045603698779,
+    "train_seconds": 135.39353699982166,
+    "dev_eer_percent": 3.5707878415090475,
+    "progress_eer_percent": 8.700347569434806,
+    "eval_seconds": 39.35807841736823,
+    "selected": true
+  },
+  "dev_trials": 24844,
+  "eer_percent": 3.5707878415090475,
+  "threshold": -2.203557252883911,
+  "sha256": {
+    "train.txt": "65a289e4009400b42bb4f1e47ac60938d93f7f595452d1f220d35defc3de8ab8",
+    "dev.txt": "2fedaebf1ba3ae1a9bb7d3ec916804ac237b4eee063a27fa92e6549f03d129c7"
+  },
+  "caches": {
+    "train": "7def213a517930ecb8228251216381d8b15a33fd45c3e75a0ef10fa6e3df3289",
+    "dev": "7def213a517930ecb8228251216381d8b15a33fd45c3e75a0ef10fa6e3df3289",
+    "la2021": "e5cc6a399f7e32710c69d12d9a92d9d70800dbaf2484668888801eba406daa34",
+    "codec_aug": "d4ce94205c5ffb68797d9836e7d1760fdd42afc82e76387e1ccea8de0f81fb7d"
+  },
+  "params_sha256": "89c63d9088a3e6d41572cb3bbaff0131ab56ee7d5c4802bd1630482f76327307",
+  "device": "mps",
+  "torch": "2.13.0",
+  "python": "3.11.15",
+  "os": "Darwin",
+  "commit": "fdb66df0c9cf1b36eba1e4a7a7251af64fdbe2c6",
+  "scripts_modified": false,
+  "nondeterministic_ops": [],
+  "training_seconds": 5332.749809160829
+}
