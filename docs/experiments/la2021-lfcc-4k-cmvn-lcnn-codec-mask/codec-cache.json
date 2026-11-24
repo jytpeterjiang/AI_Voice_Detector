@@ -1,0 +1,102 @@
+{
+  "description": "Fingerprint of the codec copy of 2019 LA Train (la_lcnn.py prepare-codec); index hashes must match on every machine, feature hashes only with the same ffmpeg build",
+  "features": "lfcc-4k",
+  "codecs": [
+    "alaw",
+    "ulaw",
+    "g722",
+    "opus"
+  ],
+  "plan_seed": 2019,
+  "plan": "per (label, attack) stratum: permutation(plan_seed), codecs dealt in turn, one counter",
+  "codec_counts": {
+    "alaw": 6345,
+    "g722": 6345,
+    "opus": 6345,
+    "ulaw": 6345
+  },
+  "length_fix_counts": {
+    "alaw/none": 3165,
+    "alaw/trim": 3180,
+    "g722/none": 3148,
+    "g722/trim": 3197,
+    "opus/none": 3004,
+    "opus/pad": 208,
+    "opus/trim": 3133,
+    "ulaw/none": 3104,
+    "ulaw/trim": 3241
+  },
+  "built_with": {
+    "ffmpeg": "ffmpeg version 8.1.1",
+    "libraries": [
+      "libavutil 60. 26.101 / 60. 26.101",
+      "libavcodec 62. 28.101 / 62. 28.101",
+      "libavformat 62. 12.101 / 62. 12.101",
+      "libavdevice 62. 3.101 / 62. 3.101",
+      "libavfilter 11. 14.101 / 11. 14.101",
+      "libswscale 9. 5.101 / 9. 5.101",
+      "libswresample 6. 3.101 / 6. 3.101"
+    ],
+    "libopus": "1.6.1",
+    "os": "Darwin",
+    "machine": "arm64"
+  },
+  "groups": {
+    "bonafide": {
+      "trials": 2580,
+      "frames": 579009,
+      "data_sha256": "2356c2751165371c52a05976f08a272cf071058b2432e536249a395625f0d6e4",
+      "index_sha256": "c4856cef091c84efe46e55011f06b6d17ff21c75fbe4a04cd2ebd597227ca1a9",
+      "codecs": {
+        "alaw": {
+          "trials": 645,
+          "frames": 145566,
+          "features_sha256": "8f7db6493f1971e315528e371898c5d7de7513593a92eb07141dbf380c7041b2"
+        },
+        "g722": {
+          "trials": 645,
+          "frames": 147037,
+          "features_sha256": "947d3a1009cd742785759577b4caf31656598f95c247e66766c50008e5eaa617"
+        },
+        "opus": {
+          "trials": 645,
+          "frames": 141636,
+          "features_sha256": "8cce8c1c9aa4ad9f0fb0cbbc44a02658edb7e49907bafc09d093a4855bdbf878"
+        },
+        "ulaw": {
+          "trials": 645,
+          "frames": 144770,
+          "features_sha256": "9609f22ff297d05fc583aae2a91465ddf9d8814a2e815e76ec1c6ed605206a78"
+        }
+      }
+    },
+    "spoof": {
+      "trials": 22800,
+      "frames": 5179422,
+      "data_sha256": "cce8ea57fe515f4c550a0656683a7667a2e14613c031ef7663468b50f972da09",
+      "index_sha256": "b88c0529ee594fef54f80606faba05ed1add968265b0306c3fdf84e92e7c93cf",
+      "codecs": {
+        "alaw": {
+          "trials": 5700,
+          "frames": 1289077,
+          "features_sha256": "376f71f4def982ccd78c690a6fd76f2f037d253eef98149bab8de961cbf8ed22"
+        },
+        "g722": {
+          "trials": 5700,
+          "frames": 1298077,
+          "features_sha256": "777d065a89b30a249038519ae1f6859a63d4a2e8a485220830a7019d6bb53bfa"
+        },
+        "opus": {
+          "trials": 5700,
+          "frames": 1300386,
+          "features_sha256": "d8d2e17e03b110297050af42de052c9ce20c65a05e8549067944a5b88ee63e3b"
+        },
+        "ulaw": {
+          "trials": 5700,
+          "frames": 1291882,
+          "features_sha256": "6e94fad8f078d3870ca7718df389f9a0a2add479109b2e629660cfb66dd89ef8"
+        }
+      }
+    }
+  }
+}

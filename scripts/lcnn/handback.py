@@ -2,7 +2,8 @@
 
 `la_lcnn.py seed` trains (or skips) the seed exactly as `train`, scores all 181,566 2021 LA
 trials exactly as `score --split la2021`, and copies the files that are archived under
-docs/experiments/<SET>/ into <run>/handback/<SET>/. The 2021 metrics are written there with
+docs/experiments/<SET>/ into <run>/handback/<SET>/ (AUGMENTED_SET instead of SET for a
+model trained with the codec and mask augmentation). The 2021 metrics are written there with
 la2021_verify.py, so their recorded model path already names <SET> and the copied folder
 verifies unchanged after it is merged into docs/experiments/. <run>/handback/<name>.json lists
 every handed-back file with its size and SHA-256 plus where the seed was trained.
@@ -15,6 +16,7 @@ from pathlib import Path
 from . import data, train as trainer
 
 SET = "la2021-lfcc-4k-cmvn-lcnn"
+AUGMENTED_SET = "la2021-lfcc-4k-cmvn-lcnn-codec-mask"  # same, trained with codec copies and masks
 PROTOCOLS = ("train.txt", "dev.txt")
 MODEL_FILES = ("params.npz", "summary.json", "scores.txt", "history.csv")
 LA2021_FILES = ("scores.txt.gz", "metrics.json", "conditions.csv", "errors.csv.gz", "verification.json")
@@ -39,14 +41,20 @@ def _copy(source, target):
     shutil.copyfile(source, target)
 
 
-def collect(run_dir, seed, keys, default_recipe, log=print):
-    """Copy a scored seed into <run>/handback/<SET>/, write and verify its 2021 metrics there."""
+def collect(run_dir, seed, keys, default_recipe, log=print, set_name=SET):
+    """Copy a scored seed into <run>/handback/<set_name>/, write and verify its 2021 metrics there.
+
+    set_name is SET for the plain recipe and AUGMENTED_SET for models trained with augmentation.
+    """
     import la2021_verify  # pandas and matplotlib; imported by the caller before training too
 
     run_dir, keys = Path(run_dir), Path(keys)
     name = trainer.model_name(seed)
     root = run_dir / "handback"
-    target = (root / SET).resolve()
+    target = (root / set_name).resolve()
+    trained = json.loads((run_dir / "results" / name / "summary.json").read_text(encoding="utf-8"))
+    if ("augment" in trained) != (set_name == AUGMENTED_SET):
+        raise ValueError(f"{name}: augmentation {trained.get('augment')} does not belong in {set_name}")
     for filename in PROTOCOLS:
         _copy(run_dir / "results" / filename, target / "results" / filename)
     for filename in MODEL_FILES:
@@ -62,8 +70,9 @@ def collect(run_dir, seed, keys, default_recipe, log=print):
     files = [f"results/{f}" for f in PROTOCOLS] + [f"results/{name}/{f}" for f in MODEL_FILES] + [
         f"la2021/{name}/{f}" for f in LA2021_FILES]
     manifest = {
-        "set": SET, "model": name, "default_recipe": default_recipe,
+        "set": set_name, "model": name, "default_recipe": default_recipe,
         **{key: summary.get(key) for key in PROVENANCE},
+        **({"augment": summary["augment"]} if "augment" in summary else {}),
         "dev_eer_percent": summary["eer_percent"], "la2021_eval_eer_percent": metrics["eer_percent"],
         "la2021_eval_min_tDCF": metrics["min_tDCF"],
         "files": {f: {"bytes": (target / f).stat().st_size, "sha256": data.sha256(target / f)} for f in files},

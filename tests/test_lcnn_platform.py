@@ -29,7 +29,8 @@ except ImportError:  # the torch-free checks above still run
     torch = None
 needs_torch = pytest.mark.skipif(torch is None, reason="needs torch")
 
-ROUTE = ["scripts/la_lcnn.py", "scripts/lcnn/data.py", "scripts/lcnn/cache.py", "scripts/lcnn/train.py",
+ROUTE = ["scripts/la_lcnn.py", "scripts/lcnn/data.py", "scripts/lcnn/cache.py", "scripts/lcnn/codec.py",
+         "scripts/lcnn/train.py",
          "scripts/lcnn/handback.py", "scripts/lcnn/model.py", "scripts/full_grid/audio.py",
          "scripts/full_grid/features.py", "scripts/full_grid/normalization.py", "scripts/la2021_pcm.py",
          "scripts/la2021_score.py", "scripts/la2021_verify.py"]
@@ -64,12 +65,13 @@ def test_text_io_names_encoding_and_line_ending(path):
 
 def test_pool_functions_pickle_for_spawn():
     pytest.importorskip("soundfile")
-    from lcnn import cache
+    from lcnn import cache, codec
 
-    for function in (cache.frames_2019, cache.frames_2021):
+    for function in (cache.frames_2019, cache.frames_2021, codec.frames):
         assert pickle.loads(pickle.dumps(function)) is function
-    source = (ROOT / "scripts/lcnn/cache.py").read_text(encoding="utf-8")
-    assert 'get_context("spawn")' in source and "fork" not in source
+    for path in ("scripts/lcnn/cache.py", "scripts/lcnn/codec.py"):
+        source = (ROOT / path).read_text(encoding="utf-8")
+        assert 'get_context("spawn")' in source and "fork" not in source
     for path in ("scripts/la_lcnn.py", "scripts/la2021_score.py", "scripts/la2021_verify.py"):
         assert 'if __name__ == "__main__":' in (ROOT / path).read_text(encoding="utf-8")
 

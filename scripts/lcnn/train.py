@@ -9,6 +9,10 @@ is kept; training stops after --patience epochs without improvement or at --epoc
 Each epoch is a pure function of (seed, epoch) and the weights before it, and a checkpoint
 is written after every epoch, so an interrupted run resumes at the last finished epoch.
 
+Optional training-only augmentation (codec replacement from a codec copy of Train, time and
+cepstral masks; data.train_batches) is off by default; off, training is that of the plain
+recipe bit for bit. Selection scoring and exported scores never see it.
+
 summary.json records where a seed was trained (device type, operating system, Python, torch
 and the code commit) but no host name, user name or absolute path.
 """
@@ -130,24 +134,45 @@ def score_group(model, group, frames, max_frames, device):
     return out
 
 
+def train_group(cache, rows, train_limit=None):
+    """Groups bonafide and spoof of a 2019 Train cache in one in-memory group, protocol order.
+
+    One float32 array of 1.4 GB for the full Train set; train_limit keeps evenly spaced
+    utterances of each class (smoke tests).
+    """
+    parts = [data.check_2019(data.open_group(cache, label), rows, label) for label in data.LABELS]
+    if train_limit:
+        parts = [g.subset(np.linspace(0, len(g) - 1, min(train_limit, len(g))).astype(int))
+                 for g in parts]
+    frames = np.concatenate([np.asarray(g.raw(i)) for g in parts for i in range(len(g))])
+    lengths = np.concatenate([g.lengths for g in parts])
+    codecs = None if parts[0].codecs is None else parts[0].codecs + parts[1].codecs
+    return data.Group(frames, parts[0].ids + parts[1].ids, np.r_[0, np.cumsum(lengths)[:-1]],
+                      lengths, parts[0].labels + parts[1].labels, codecs)
+
+
 class Inputs:
-    """Train and selection groups, checked against the official protocols."""
+    """Train and selection groups, checked against the official protocols.
+
+    codec_aug_cache: optional codec copy of the Train set (la_lcnn.py prepare-codec), one
+    copy per utterance with the ids and frame counts of Train, read into memory like Train
+    (another 1.4 GB); it is used only by the codec replacement augmentation.
+    """
 
     def __init__(self, data_root, train_cache, dev_cache, la2021_cache=None, keys=None,
-                 dev_codec_cache=None, train_limit=None):
+                 dev_codec_cache=None, train_limit=None, codec_aug_cache=None):
         train_rows = data.read_protocol_2019(data.protocol_2019(data_root, "train"))
         dev_rows = data.read_protocol_2019(data.protocol_2019(data_root, "dev"))
-        parts = [data.check_2019(data.open_group(train_cache, label), train_rows, label)
-                 for label in data.LABELS]
-        if train_limit:
-            parts = [g.subset(np.linspace(0, len(g) - 1, min(train_limit, len(g))).astype(int))
-                     for g in parts]
-        # Both classes in one in-memory float32 array (1.4 GB for the full Train set).
-        frames = np.concatenate([np.asarray(g.raw(i)) for g in parts for i in range(len(g))])
-        lengths = np.concatenate([g.lengths for g in parts])
-        self.train = data.Group(frames, parts[0].ids + parts[1].ids, np.r_[0, np.cumsum(lengths)[:-1]],
-                                lengths, parts[0].labels + parts[1].labels)
+        self.train = train_group(train_cache, train_rows, train_limit)
+        self.train.codecs = None
         self.targets = np.array([label == "bonafide" for label in self.train.labels])
+        self.codec = None
+        if codec_aug_cache is not None:
+            self.codec = train_group(codec_aug_cache, train_rows, train_limit)
+            if self.codec.ids != self.train.ids or not np.array_equal(self.codec.lengths, self.train.lengths):
+                raise ValueError("Codec copy of Train differs from Train in ids or frame counts")
+            if self.codec.codecs is None or "none" in self.codec.codecs:
+                raise ValueError("Codec copy of Train has rows without a codec (codec column 'none')")
         self.dev = data.check_2019(data.open_group(dev_cache, "dev"), dev_rows)
         self.sets = {"dev": self.dev}
         if la2021_cache is not None:
@@ -164,7 +189,7 @@ class Inputs:
                           "dev.txt": data.protocol_2019(data_root, "dev")}
         self.caches = {name: data.sha256(Path(path) / "cache.json") for name, path in (
             ("train", train_cache), ("dev", dev_cache), ("la2021", la2021_cache),
-            ("dev_codec", dev_codec_cache)) if path is not None}
+            ("dev_codec", dev_codec_cache), ("codec_aug", codec_aug_cache)) if path is not None}
 
 
 def evaluate(model, inputs, hyper, device):
@@ -193,13 +218,31 @@ def _save(obj, path):
     os.replace(temp, path)
 
 
-def run(run_dir, seed, inputs, hyper, device, resume=False, log=print):
-    """Train or resume one seed; returns the results/<name> folder of the selected model."""
+def codec_counts(group):
+    return {c: group.codecs.count(c) for c in sorted(set(group.codecs))}
+
+
+def run(run_dir, seed, inputs, hyper, device, resume=False, log=print, augment=None):
+    """Train or resume one seed; returns the results/<name> folder of the selected model.
+
+    augment: training-only augmentation (data.augment_settings, off by default). When it is
+    on, it is part of the checkpoint configuration and recorded in summary.json; when it is
+    off, checkpoints and summary.json are those of the plain recipe.
+    """
+    augment = data.augment_settings(augment, hyper["frames"])
+    augmenting = augment != data.AUGMENT_OFF
+    codec = getattr(inputs, "codec", None)
+    if (augment["codec_aug_p"] > 0) != (codec is not None):
+        raise ValueError("A codec copy of Train is needed exactly when codec_aug_p > 0")
     run_dir = Path(run_dir)
     name = model_name(seed)
     results = run_dir / "results"
     folder, ckpt_dir = results / name, run_dir / "checkpoints" / name
     if (folder / "summary.json").exists():
+        done = json.loads((folder / "summary.json").read_text(encoding="utf-8")).get("augment")
+        if (done and {k: done[k] for k in data.AUGMENT_OFF}) != (augment if augmenting else None):
+            raise ValueError(f"{folder} was trained with augmentation {done}, not {augment}; "
+                             "use another --run-dir")
         log(name, "already complete, skipped")
         return folder
     last = ckpt_dir / "last.pt"
@@ -229,6 +272,8 @@ def run(run_dir, seed, inputs, hyper, device, resume=False, log=print):
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(weight, device=device))
     config = {"seed": seed, **{k: hyper[k] for k in HYPER}, "caches": inputs.caches,
               "train_utterances": len(inputs.train), "pos_weight": weight}
+    if augmenting:
+        config["augment"] = augment
     state = {"epoch": 0, "history": [], "best_epoch": None, "best": float("inf"), "bad_epochs": 0,
              "train_seconds": 0.0}
     if last.exists():
@@ -249,7 +294,7 @@ def run(run_dir, seed, inputs, hyper, device, resume=False, log=print):
         start, total, count = time.perf_counter(), 0.0, 0
         lr = optimizer.param_groups[0]["lr"]
         for x, y in data.train_batches(inputs.train, inputs.targets, hyper["frames"],
-                                       hyper["batch_size"], seed, epoch):
+                                       hyper["batch_size"], seed, epoch, codec, augment):
             x, y = torch.from_numpy(x).to(device), torch.from_numpy(y).to(device)
             loss = loss_fn(model(x), y)
             optimizer.zero_grad(set_to_none=True)
@@ -297,6 +342,8 @@ def run(run_dir, seed, inputs, hyper, device, resume=False, log=print):
         "classifier": "lcnn", "seed": seed, "features": data.FEATURES,
         "normalization": data.NORMALIZATION, **{k: hyper[k] for k in HYPER},
         "pos_weight": weight, "optimizer": "Adam", "loss": "BCEWithLogits, bonafide = 1",
+        **({"augment": {**augment, "codec_copies": None if codec is None else codec_counts(codec)}}
+           if augmenting else {}),
         "parameters": parameter_count(model), "train_utterances": len(inputs.train),
         "selected_epoch": state["best_epoch"], "epochs_run": state["epoch"], "stopped_by": stopped,
         "selection_metric": key, "selection_value": state["best"], "selected_row": best_row,

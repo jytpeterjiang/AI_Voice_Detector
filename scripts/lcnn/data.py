@@ -158,15 +158,76 @@ def fit_length(x, length, offset=None):
     return x[offset:offset + length]
 
 
-def train_batches(group, targets, length, batch_size, seed, epoch):
+CEPSTRA = 20  # static cepstra; columns c, 20 + c and 40 + c hold one coefficient and its deltas
+AUGMENT_OFF = {"codec_aug_p": 0.0, "time_masks": 0, "time_mask_max": 0, "ceps_masks": 0,
+               "ceps_mask_max": 0}
+
+
+def augment_settings(augment=None, length=None):
+    """AUGMENT_OFF updated with augment, checked; length is the training length in frames."""
+    unknown = set(augment or {}) - set(AUGMENT_OFF)
+    if unknown:
+        raise ValueError(f"Unknown augmentation settings {sorted(unknown)}")
+    a = {**AUGMENT_OFF, **(augment or {})}
+    a["codec_aug_p"] = float(a["codec_aug_p"])
+    if not 0.0 <= a["codec_aug_p"] <= 1.0:
+        raise ValueError("--codec-aug-p must lie in [0, 1]")
+    for count, widest, limit in (("time_masks", "time_mask_max", length),
+                                 ("ceps_masks", "ceps_mask_max", CEPSTRA)):
+        a[count], a[widest] = int(a[count]), int(a[widest])
+        flag = "--" + widest.replace("_", "-")
+        if a[count] < 0:
+            raise ValueError(f"--{count.replace('_', '-')} must be >= 0")
+        if a[count] == 0 and a[widest] != 0:
+            raise ValueError(f"{flag} needs --{count.replace('_', '-')} > 0")
+        if a[count] > 0 and not 1 <= a[widest] <= (limit or a[widest]):
+            raise ValueError(f"{flag} must lie in [1, {limit}]")
+    return a
+
+
+def mask(x, augment, rng):
+    """Set time and cepstral masks of one training example (frames x 60) to 0 in place.
+
+    Each time mask covers 0..time_mask_max whole frames, each cepstral mask 0..ceps_mask_max
+    consecutive cepstra together with their delta and delta-delta columns; widths and
+    positions are drawn from rng in this order. After cmvn, 0 is the utterance mean.
+    """
+    length = len(x)
+    for _ in range(augment["time_masks"]):
+        width = int(rng.integers(0, augment["time_mask_max"] + 1))
+        start = int(rng.integers(0, length - width + 1))
+        x[start:start + width] = 0.0
+    for _ in range(augment["ceps_masks"]):
+        width = int(rng.integers(0, augment["ceps_mask_max"] + 1))
+        start = int(rng.integers(0, CEPSTRA - width + 1))
+        for block in (0, CEPSTRA, 2 * CEPSTRA):
+            x[:, block + start:block + start + width] = 0.0
+
+
+def train_batches(group, targets, length, batch_size, seed, epoch, codec=None, augment=None):
     """Shuffled fixed-length batches of one epoch, a pure function of (seed, epoch).
 
     Yields (x float32 [B, length, 60], y float32 [B]) with random crops of long utterances.
     A last batch of a single utterance is dropped (batch normalisation needs two).
+
+    augment (see augment_settings; all off by default) changes only the example contents,
+    never the order, the crops or the targets. Utterance i is taken from codec, a group with
+    the same ids and frame counts, with probability codec_aug_p, drawn per (seed, epoch)
+    from its own generator; masks (see mask) are then drawn from a third generator. With
+    augmentation off neither generator is used, so the batches are those of the plain
+    function above.
     """
+    augment = augment_settings(augment, length)
     rng = np.random.default_rng([seed, epoch])
     order = rng.permutation(len(group))
     offsets = rng.random(len(group))
+    use_codec = np.zeros(len(group), dtype=bool)
+    if augment["codec_aug_p"] > 0:
+        if codec is None or len(codec) != len(group) or not np.array_equal(codec.lengths, group.lengths):
+            raise ValueError("codec_aug_p > 0 needs a codec copy with the frame counts of the group")
+        use_codec = np.random.default_rng([seed, epoch, 1]).random(len(group)) < augment["codec_aug_p"]
+    masking = augment["time_masks"] > 0 or augment["ceps_masks"] > 0
+    mask_rng = np.random.default_rng([seed, epoch, 2])
     for a in range(0, len(order), batch_size):
         chosen = order[a:a + batch_size]
         if len(chosen) < 2:
@@ -174,7 +235,10 @@ def train_batches(group, targets, length, batch_size, seed, epoch):
         x = np.empty((len(chosen), length, DIM), dtype=np.float32)
         for row, i in enumerate(chosen):
             extra = max(int(group.lengths[i]) - length, 0)
-            x[row] = fit_length(group.normalized(i), length, int(offsets[i] * (extra + 1)))
+            source = codec if use_codec[i] else group
+            x[row] = fit_length(source.normalized(i), length, int(offsets[i] * (extra + 1)))
+            if masking:
+                mask(x[row], augment, mask_rng)
         yield x, targets[chosen].astype(np.float32)
 
 

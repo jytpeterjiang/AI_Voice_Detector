@@ -10,6 +10,12 @@ Run layout (mirrors docs/experiments/<set>/): <run>/results/{train,dev}.txt,
 
 seed runs train, the 2021 score and the 2021 metrics for one seed and collects the files to
 hand back in <run>/handback/ (see lcnn/handback.py).
+
+Training-only augmentation, off by default (off, training is that of the plain recipe bit for
+bit): --codec-aug-cache and --codec-aug-p replace Train utterances by their codec copy, which
+prepare-codec builds from the 2019 audio with ffmpeg and check-codec-cache checks; --time-masks,
+--time-mask-max, --ceps-masks and --ceps-mask-max add masks. CODEC_MASK is the archived recipe
+la2021-lfcc-4k-cmvn-lcnn-codec-mask.
 """
 
 import argparse
@@ -20,6 +26,9 @@ from pathlib import Path
 DEFAULTS = dict(frames=400, batch_size=64, lr=3e-4, lr_step=10, lr_gamma=0.5, epochs=50,
                 patience=10, select="progress", class_weight="balanced", dropout=0.7,
                 eval_batch_frames=51200, train_limit=None)
+AUGMENT = dict(codec_aug_p=0.0, time_masks=0, time_mask_max=0, ceps_masks=0, ceps_mask_max=0)  # off
+CODEC_MASK = dict(codec_aug_p=0.5, time_masks=2, time_mask_max=40, ceps_masks=2, ceps_mask_max=3)
+REFERENCE = Path(__file__).resolve().parents[1] / "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/codec-cache.json"
 
 
 def add_caches(command, la2021_required):
@@ -43,6 +52,18 @@ def add_training(command):
         extra = {"choices": ("progress", "dev", "dev-codec")} if key == "select" else (
             {"choices": ("balanced", "none")} if key == "class_weight" else {})
         command.add_argument("--" + key.replace("_", "-"), type=kind, default=value, **extra)
+    aug = command.add_argument_group("training-only augmentation (all off by default)")
+    aug.add_argument("--codec-aug-cache", type=Path,
+                     help="Codec copy of 2019 Train (prepare-codec), needed when --codec-aug-p > 0")
+    aug.add_argument("--codec-aug-p", type=float, default=AUGMENT["codec_aug_p"],
+                     help="Probability per utterance and epoch of training on its codec copy")
+    aug.add_argument("--time-masks", type=int, default=AUGMENT["time_masks"], help="Time masks per example")
+    aug.add_argument("--time-mask-max", type=int, default=AUGMENT["time_mask_max"],
+                     help="Widest time mask in frames")
+    aug.add_argument("--ceps-masks", type=int, default=AUGMENT["ceps_masks"],
+                     help="Cepstral masks per example (static, delta and delta-delta together)")
+    aug.add_argument("--ceps-mask-max", type=int, default=AUGMENT["ceps_mask_max"],
+                     help="Widest cepstral mask in coefficients (of 20)")
 
 
 def main():
@@ -64,6 +85,24 @@ def main():
     check.add_argument("--keys", type=Path, help="Keys directory (2021 cache)")
     check.add_argument("--groups", nargs="+", default=["bonafide", "spoof", "dev"])
     check.add_argument("--count", type=int, default=20, help="Random utterances per group")
+
+    codec = commands.add_parser("prepare-codec", help="Build the codec copy of 2019 Train with ffmpeg "
+                                "(for --codec-aug-cache)")
+    codec.add_argument("--data-root", type=Path, required=True, help="Extracted 2019 LA directory")
+    codec.add_argument("--out", type=Path, required=True, help="New cache directory")
+    codec.add_argument("--workers", type=int, default=6)
+    codec.add_argument("--limit", type=int, help="First N utterances per group (tests only)")
+    codec.add_argument("--ffmpeg", default="ffmpeg", help="ffmpeg executable, default from PATH")
+
+    check_codec = commands.add_parser("check-codec-cache", help="Check a codec copy of 2019 Train against "
+                                      "the protocol, the plan, fresh encodes and the archived fingerprint")
+    check_codec.add_argument("--cache", type=Path, required=True)
+    check_codec.add_argument("--data-root", type=Path, required=True, help="2019 LA directory with audio")
+    check_codec.add_argument("--train-cache", type=Path, help="Original 2019 cache: compare frame counts")
+    check_codec.add_argument("--count", type=int, default=20, help="Random utterances per group")
+    check_codec.add_argument("--ffmpeg", default="ffmpeg")
+    check_codec.add_argument("--reference", type=Path, default=REFERENCE,
+                             help="Fingerprint to compare with (default: the archived one)")
 
     train = commands.add_parser("train", help="Train, select and export LCNN seeds")
     add_caches(train, la2021_required=False)
@@ -109,6 +148,22 @@ def main():
         if not all(r["bitwise_equal"] for r in report.values()):
             sys.exit("Cached features differ from fresh extraction rounded to float32")
         return
+    if args.command == "prepare-codec":
+        from lcnn import codec
+
+        meta = codec.prepare(args.data_root, args.out, args.workers, args.limit, args.ffmpeg)
+        print(json.dumps(meta["codec_copy"], indent=2))
+        return
+    if args.command == "check-codec-cache":
+        from lcnn import codec
+
+        reference = json.loads(args.reference.read_text(encoding="utf-8")) if args.reference.is_file() else None
+        report = codec.check(args.cache, args.data_root, args.count, ffmpeg=args.ffmpeg, reference=reference,
+                             train_cache=args.train_cache)
+        print(json.dumps(report, indent=2))
+        if not report["ok"]:
+            sys.exit("The codec copy does not match the Train protocol, the plan or the reference index")
+        return
 
     from lcnn import data, train as trainer
 
@@ -116,6 +171,13 @@ def main():
     if args.command in ("train", "seed"):
         seeds = args.seed if args.command == "train" else [args.seed]
         hyper = {key: getattr(args, key) for key in DEFAULTS}
+        try:
+            augment = data.augment_settings({key: getattr(args, key) for key in AUGMENT}, args.frames)
+        except ValueError as error:
+            parser.error(str(error))
+        if (augment["codec_aug_p"] > 0) != (args.codec_aug_cache is not None):
+            parser.error("--codec-aug-cache and --codec-aug-p > 0 go together")
+        augmenting = augment != AUGMENT
         if args.select == "progress" and not (args.la2021_cache and args.keys):
             parser.error("--select progress needs --la2021-cache and --keys")
         if len(set(seeds)) != len(seeds) or args.frames < 16:
@@ -125,17 +187,22 @@ def main():
             from lcnn import handback
         log = lambda *a: print(*a, flush=True)  # noqa: E731
         inputs = trainer.Inputs(args.data_root, args.train_cache, args.dev_cache or args.train_cache,
-                                args.la2021_cache, args.keys, args.dev_codec_cache, args.train_limit)
+                                args.la2021_cache, args.keys, args.dev_codec_cache, args.train_limit,
+                                args.codec_aug_cache)
         print("device", device, "train utterances", len(inputs.train),
-              "selection sets", {k: len(v) for k, v in inputs.sets.items()}, flush=True)
+              "selection sets", {k: len(v) for k, v in inputs.sets.items()},
+              *(("augment", augment) if augmenting else ()), flush=True)
         for seed in seeds:
-            folder = trainer.run(args.run_dir, seed, inputs, hyper, device, args.resume, log=log)
+            folder = trainer.run(args.run_dir, seed, inputs, hyper, device, args.resume, log=log,
+                                 augment=augment)
         if args.command == "seed":
             scores = args.run_dir / "la2021" / folder.name / "scores.txt.gz"
             if not scores.exists():
                 handback.score_la2021(folder, args.la2021_cache, args.keys, scores, device)
                 log("wrote", data.LA2021_TRIALS, "scores to", scores)
-            handback.collect(args.run_dir, args.seed, args.keys, hyper == DEFAULTS, log=log)
+            recipe = CODEC_MASK if augmenting else AUGMENT
+            handback.collect(args.run_dir, args.seed, args.keys, hyper == DEFAULTS and augment == recipe, log=log,
+                             set_name=handback.AUGMENTED_SET if augmenting else handback.SET)
         return
 
     if args.output.exists():
