@@ -1,0 +1,16 @@
+{
+  "trials": 148176,
+  "bonafide": 14816,
+  "spoof": 133360,
+  "eer_percent": 16.806272114907472,
+  "min_tDCF": 0.5111607256698912,
+  "eval_eer_threshold": 0.9920701265949532,
+  "false_reject": 2490,
+  "false_accept": 22413,
+  "model_sha256": "ec5b860f4bbaf58be3635a6fcbba4302928669007fbf376b6189ab85ddd8486a",
+  "model": "la2021-lfcc-ablation/cmvn-only/results/k-512",
+  "k": 512,
+  "seed": 42,
+  "features": "lfcc-spafe",
+  "normalization": "cmvn"
+}

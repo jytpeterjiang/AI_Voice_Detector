@@ -1,0 +1,59 @@
+{
+  "k": 512,
+  "seed": 42,
+  "features": "lfcc-4k",
+  "normalization": "none",
+  "components_per_class": 512,
+  "backend": "accelerate",
+  "full_em_tol": 0.001,
+  "covariance": "diag",
+  "reg_covar": 1e-06,
+  "max_init_iter": 10,
+  "init_policy": "per-class [::10]",
+  "dev_trials": 24844,
+  "sha256": {
+    "init-bonafide.txt": "91a1f61eb0c2f93b35d14f7a8f2958856aa5df3eb718a4daf29d9713be8b170b",
+    "dev.txt": "2fedaebf1ba3ae1a9bb7d3ec916804ac237b4eee063a27fa92e6549f03d129c7",
+    "train.txt": "65a289e4009400b42bb4f1e47ac60938d93f7f595452d1f220d35defc3de8ab8",
+    "init-spoof.txt": "71b79d765567b3e8ad6f30b99716a1d9376081bb2360305f35c1ab165d5ab3a0"
+  },
+  "stopping": {
+    "bonafide": {
+      "updates": 73,
+      "delta": 0.0009804143418392641,
+      "mean_ll": -84.3548873533283,
+      "init_seconds": 7.199465957470238,
+      "em_seconds": 67.08942762482911,
+      "init_updates": 10,
+      "init_converged": false,
+      "init_warnings": [
+        "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+        "divide by zero encountered in matmul",
+        "invalid value encountered in matmul",
+        "overflow encountered in matmul"
+      ],
+      "initial_frame_check_error": 3.339550858072471e-13,
+      "final_frame_check_error": 1.1368683772161603e-13
+    },
+    "spoof": {
+      "updates": 49,
+      "delta": 0.0009997971570498976,
+      "mean_ll": -80.49318361370072,
+      "init_seconds": 127.07219054177403,
+      "em_seconds": 409.71324391663074,
+      "init_updates": 10,
+      "init_converged": false,
+      "init_warnings": [
+        "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+        "divide by zero encountered in matmul",
+        "invalid value encountered in matmul",
+        "overflow encountered in matmul"
+      ],
+      "initial_frame_check_error": 6.394884621840902e-13,
+      "final_frame_check_error": 3.268496584496461e-13
+    }
+  },
+  "eer_percent": 6.799017528680762,
+  "threshold": 0.8413289958253785,
+  "training_seconds": 611.0743280407041
+}
