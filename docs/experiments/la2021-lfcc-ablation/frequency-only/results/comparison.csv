@@ -1,0 +1,2 @@
+K,dev_utterances,dev_eer_percent,false_rejections_at_eer,false_acceptances_at_eer,minimum_bonafide_score,maximum_spoof_score,bonafide_em_rounds,bonafide_init_seconds,bonafide_em_seconds,spoof_em_rounds,spoof_init_seconds,spoof_em_seconds,training_seconds
+512,24844,6.799017528680762,173,1518,0.0357062402470234,2.3874041141426403,73,7.199465957470238,67.08942762482911,49,127.07219054177403,409.71324391663074,611.0743280407041

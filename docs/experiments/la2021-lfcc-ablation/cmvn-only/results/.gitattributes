@@ -1,0 +1,3 @@
+# Protocol digests are computed over the exact file bytes.
+*.txt text eol=lf
+*.npz binary
