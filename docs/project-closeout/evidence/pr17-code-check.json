@@ -1,0 +1,13 @@
+{
+  "source_commit": "dac6aff6ca7594f4952b1cd5c3caef294e24977a",
+  "samples": 10001,
+  "range": [
+    -0.7,
+    0.7
+  ],
+  "max_absolute_difference_from_input": {
+    "_mulaw": 1.7881393432617188e-07,
+    "_alaw": 2.384185791015625e-07
+  },
+  "note": "No quantization between companding and expansion; this is not a G.711 codec round trip."
+}

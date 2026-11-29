@@ -1,0 +1,110 @@
+[
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/vadcmvn-k128-s42/metrics.json",
+    "original_sha256": "d8c7dcf53dad6caf3e2b39d108b5ac94802237e14f9c73018ccc334514bdfca8",
+    "published_sha256": "d8c7dcf53dad6caf3e2b39d108b5ac94802237e14f9c73018ccc334514bdfca8",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/vadcmvn-k128-s42/config.json",
+    "original_sha256": "5d81f9399b2d3cc6d9d5a45e7f8e2836e4895a9c58ec61171113c04e8164bb99",
+    "published_sha256": "678d0242979b92c305976e1328366549d04f6fae8089825675e7214c780db559",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/tel-aug-cmvn-k128-s42/metrics.json",
+    "original_sha256": "8fccf0262c21eb34f1abd1ac3a93fe621b2df61f213b063a38a423b3733739f8",
+    "published_sha256": "8fccf0262c21eb34f1abd1ac3a93fe621b2df61f213b063a38a423b3733739f8",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/tel-aug-cmvn-k128-s42/config.json",
+    "original_sha256": "2eae6dbe25a9729fa8e97d8db4994fd7d40a2577e1e24c26b0cedd19547a3c62",
+    "published_sha256": "1da962c12de47ac671b0211dd28338efdc8162f7e4cf45b4060ab593ccbeed24",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/4k-cmvn-k128-s42/metrics.json",
+    "original_sha256": "11c7b9f4f8b4a5f9dca0abc0216208f1f64013c4b754b4b8c2254fab728b6605",
+    "published_sha256": "11c7b9f4f8b4a5f9dca0abc0216208f1f64013c4b754b4b8c2254fab728b6605",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/4k-cmvn-k128-s42/config.json",
+    "original_sha256": "18a7249042a8f489ff05c3327c4539c2ca88ab6f445041b31e7ba0dbb2bf4367",
+    "published_sha256": "4471230301d49d03009eb7a26e712eba60211f7cc10f7dc44591744b9329116d",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/raw-k128-s42/metrics.json",
+    "original_sha256": "18facd97fb0d72fdd08e8e8b874f64bc1139a02a76b8907c456fabf17fb81bd1",
+    "published_sha256": "18facd97fb0d72fdd08e8e8b874f64bc1139a02a76b8907c456fabf17fb81bd1",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/raw-k128-s42/config.json",
+    "original_sha256": "e9774377033f00d65dc76d7dfe7ad0ff0c4df5d1eb3778b044b635625b2f89b2",
+    "published_sha256": "f3343de4c2b58075b3000e5981dc8e78985daf3f852aa4449ae330e13a5b4eda",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/cms-k128-s42/metrics.json",
+    "original_sha256": "f5adad44b4fc2fefb81203ff01560f91dddcccbb9afa7858bc3fe007c0388b58",
+    "published_sha256": "f5adad44b4fc2fefb81203ff01560f91dddcccbb9afa7858bc3fe007c0388b58",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/cms-k128-s42/config.json",
+    "original_sha256": "6d89e64365cc58dc1864521078120e5258fa7b92d20939623d996b92d06b9537",
+    "published_sha256": "6a51fce4db38cd554c6acd5e874ae1ececcb0817f1a0cd357bef6d042edffed1",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/cmvn-k128-s42/metrics.json",
+    "original_sha256": "4c466ccb325bd8657eee64807f9fc1ff3946d16081647c4ee960329405190995",
+    "published_sha256": "4c466ccb325bd8657eee64807f9fc1ff3946d16081647c4ee960329405190995",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/cmvn-k128-s42/config.json",
+    "original_sha256": "da0f585a3388a4c13c92e618023cb2d360ef037e7df03b2ae7f5cbdc4d7b0950",
+    "published_sha256": "fc54e84a1c66833e248974a546fa94e43de27f0f419f758c3e966a58f6c93a94",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/sw3s-k128-s42/metrics.json",
+    "original_sha256": "dbd59871ea41d9105dcbddfa35474bb9cb37fae33398b22a61658a812cd7bc2c",
+    "published_sha256": "dbd59871ea41d9105dcbddfa35474bb9cb37fae33398b22a61658a812cd7bc2c",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/sw3s-k128-s42/config.json",
+    "original_sha256": "dea90cfa71db7f1ca43248b496edffb342b9dbf71f99da79637e7c18d31aa289",
+    "published_sha256": "fdce61ec148d3f8421a439f708986806bf0d235ed1bc4e71f2757812148b6bd2",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/4k-aug-cmvn-k128-s42/metrics.json",
+    "original_sha256": "e7acff9ee215f823a2212c965bac8688ca57cc091124052a8cffef3c65c12b12",
+    "published_sha256": "e7acff9ee215f823a2212c965bac8688ca57cc091124052a8cffef3c65c12b12",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/4k-aug-cmvn-k128-s42/config.json",
+    "original_sha256": "627d4f75e19c0002558961617e1b78e3e6f5c2c159cab8eda90096d762407dc9",
+    "published_sha256": "497096c1dc6fe48439651932cd1d6a4a944473ad1c5773abe49767ae72e786d4",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/aug-cmvn-k128-s42/metrics.json",
+    "original_sha256": "5660f75558e95cd07d0c4a2e3ae71bfed2aa7a5a6ac0976121c35a09de58e5b6",
+    "published_sha256": "5660f75558e95cd07d0c4a2e3ae71bfed2aa7a5a6ac0976121c35a09de58e5b6",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/aug-cmvn-k128-s42/config.json",
+    "original_sha256": "e09764966c17b256952772f2373966dbe336b0f989598fcbe036ece55a4aaa28",
+    "published_sha256": "328e38ab0d61c81dbf28fb1b28776ddde43a305f5bafd77fa566217b96667d2a",
+    "change": "Machine-specific path prefixes replaced; all numeric results unchanged."
+  }
+]

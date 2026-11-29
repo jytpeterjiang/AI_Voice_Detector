@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-30",
+  "scope": "Archived scores and metadata recomputed; no full retraining or full PCM re-decoding in this audit.",
+  "python": "3.11.15",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "torch": "2.13.0",
+  "pytest": "9.2.0",
+  "unit_tests": {
+    "passed": 93,
+    "skipped": 4,
+    "warnings": 595,
+    "seconds": 31.53,
+    "skipped_reason": "LA2021_FLAC_DIR not configured on first run"
+  },
+  "real_pcm_followup": {
+    "passed": 7,
+    "seconds": 4.01,
+    "covers_initially_skipped": 4,
+    "unique_tests_passed_across_runs": 97
+  },
+  "gmm_dev": {
+    "grid_models": 9,
+    "grid_scores": 223596,
+    "improved_models": 3,
+    "improved_scores": 74532,
+    "ablation_models": 2,
+    "ablation_scores": 49688
+  },
+  "lcnn_dev": {
+    "models": 6,
+    "scores": 149064,
+    "selected_epochs_and_hashes": "passed"
+  },
+  "early_dev": {
+    "first_run_scores": 60,
+    "em_score_sets": 2,
+    "em_scores": 2400,
+    "complexity_score_sets": 4,
+    "complexity_scores": 4800
+  },
+  "la2021": {
+    "project_models": 14,
+    "scores_per_model": 181566,
+    "eval_trials_per_model": 148176,
+    "official_reference_systems": 4,
+    "verified_items": [
+      "protocol and C012 hashes",
+      "PCM manifest hash and coverage",
+      "score coverage, uniqueness, order, finiteness",
+      "EER and min t-DCF",
+      "all 112 attack/codec cells per archived result",
+      "error lists",
+      "Dev threshold transfer FRR/FAR",
+      "model hashes and configuration"
+    ]
+  },
+  "syntax": {
+    "files_parsed": 65,
+    "includes_PR17": true
+  },
+  "limitations": [
+    "PR17 numbers not recomputed; original scores/models/logs missing",
+    "Exploratory screening snapshots not independently rescored",
+    "Tests run on macOS; no new Windows or CUDA test in this audit"
+  ]
+}

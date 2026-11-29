@@ -1,0 +1,124 @@
+{
+  "name": "cmvn-k128-s42",
+  "transform": "cmvn",
+  "k": 128,
+  "seed": 42,
+  "la2021": {
+    "progress": {
+      "trials": 16464,
+      "bonafide": 1676,
+      "spoof": 14788,
+      "eer_percent": 14.21411477925403,
+      "codec_eer_percent": {
+        "none": 8.34808510864849,
+        "alaw": 16.657539247900694,
+        "pstn": 18.70346252937346,
+        "g722": 12.885137913673766,
+        "ulaw": null,
+        "gsm": null,
+        "opus": null
+      },
+      "codecs_present": [
+        "none",
+        "alaw",
+        "pstn",
+        "g722"
+      ],
+      "mean_codec_eer_percent": 14.148556199899103,
+      "no_codec_eer_percent": 8.34808510864849,
+      "min_tDCF": 0.4067726406157453,
+      "official_pooled_eer_percent": 14.21411477925403,
+      "official_codec_min_tDCF": {
+        "none": 0.2572827571340638,
+        "alaw": 0.44216817627386407,
+        "pstn": 0.5406965838081951,
+        "g722": 0.3126462012887667,
+        "ulaw": null,
+        "gsm": null,
+        "opus": null
+      }
+    },
+    "eval": {
+      "trials": 148176,
+      "bonafide": 14816,
+      "spoof": 133360,
+      "eer_percent": 16.124992469108772,
+      "codec_eer_percent": {
+        "none": 8.771022568162126,
+        "alaw": 18.08602998929632,
+        "pstn": 18.011923450181584,
+        "g722": 12.391385235444071,
+        "ulaw": 17.232344927591107,
+        "gsm": 18.261433308122612,
+        "opus": 14.983006027148644
+      },
+      "codecs_present": [
+        "none",
+        "alaw",
+        "pstn",
+        "g722",
+        "ulaw",
+        "gsm",
+        "opus"
+      ],
+      "mean_codec_eer_percent": 15.39102078656378,
+      "no_codec_eer_percent": 8.771022568162126,
+      "min_tDCF": 0.4844135835995487,
+      "official_pooled_eer_percent": 16.124992469108772,
+      "official_codec_min_tDCF": {
+        "none": 0.28671455965211406,
+        "alaw": 0.46777092970772544,
+        "pstn": 0.5367432929170471,
+        "g722": 0.32806441605930264,
+        "ulaw": 0.4677253964179035,
+        "gsm": 0.5142291236489301,
+        "opus": 0.3486587191296587
+      }
+    }
+  },
+  "dev2019_eer_percent": 5.660334846864141,
+  "dev2019_trials": 24844,
+  "em_rounds": {
+    "bonafide": 36,
+    "spoof": 23
+  },
+  "training_details": {
+    "bonafide": {
+      "em_rounds": 36,
+      "final_delta": 0.0009558754949807735,
+      "mean_frame_ll": -73.35331460376983,
+      "init_iterations": 10,
+      "init_converged": false,
+      "init_warnings": [
+        "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+        "divide by zero encountered in matmul",
+        "invalid value encountered in matmul",
+        "overflow encountered in matmul"
+      ],
+      "init_seconds": 2.3767589163035154,
+      "em_seconds": 7.810067291371524
+    },
+    "spoof": {
+      "em_rounds": 23,
+      "final_delta": 0.0009591059240392497,
+      "mean_frame_ll": -72.42277040283227,
+      "init_iterations": 10,
+      "init_converged": false,
+      "init_warnings": [
+        "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+        "divide by zero encountered in matmul",
+        "invalid value encountered in matmul",
+        "overflow encountered in matmul"
+      ],
+      "init_seconds": 25.802496374584734,
+      "em_seconds": 44.647205791436136
+    }
+  },
+  "seconds": {
+    "training": 89.31379004195333,
+    "scoring": 69.40847766585648,
+    "metrics": 2.038503333926201,
+    "total": 160.90231254231185
+  },
+  "params_sha256": "c703698598fee62b89966ab572a9c7e5f6ccb7689ce31f0b0f92e97bc2cb0637"
+}

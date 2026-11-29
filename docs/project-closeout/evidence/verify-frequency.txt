@@ -1,0 +1,2 @@
+Verified 1 model pairs and 24844 utterance scores
+512 42 6.799017528680762 73 49 611.0743280407041

@@ -1,0 +1,757 @@
+[
+  {
+    "path": "docs/project-closeout/evidence/first-real-run/metrics.json",
+    "sha256": "54e2e1474354dadaacf5470e058eb00f188f3056b3df3159afb18bdcd537b2fb",
+    "bytes": 95
+  },
+  {
+    "path": "docs/project-closeout/evidence/first-real-run/scores.txt",
+    "sha256": "5bfb11d08d453a5406ba1804944c00ef49e0dd07c7c8c8179b8c36102fb30e50",
+    "bytes": 1947
+  },
+  {
+    "path": "docs/project-closeout/evidence/first-real-run/dev.txt",
+    "sha256": "e2800fb519446f3f04b02f77f0c1e468c3f392b770f7c55cba59cb3e7ed888be",
+    "bytes": 2010
+  },
+  {
+    "path": "docs/project-closeout/evidence/first-real-run/train.txt",
+    "sha256": "d47c2a7faf432f8e77793b6ed4139ee46dad61dfc1a7d5009623cf63199e85d1",
+    "bytes": 4020
+  },
+  {
+    "path": "docs/experiments/la-em-convergence/scores-cap10.txt",
+    "sha256": "84c311ded87c653c90a2187d0dcb66d5e9f39275139ddf72dc651660957772a6",
+    "bytes": 38890
+  },
+  {
+    "path": "docs/experiments/la-em-convergence/scores-converged.txt",
+    "sha256": "68ca06d2c7ffba22d2059c7c5b26a84a9a5632f4c8db5c2769dd33dbfd118af2",
+    "bytes": 38897
+  },
+  {
+    "path": "docs/experiments/la-gmm-complexity/data/k-2/scores.txt",
+    "sha256": "68d8c4cfb946e4e8f8a36152edaca81b9b51c955c1d8987e13d8303fe5b8a2b9",
+    "bytes": 38880
+  },
+  {
+    "path": "docs/experiments/la-gmm-complexity/data/k-2/summary.json",
+    "sha256": "b39712a88abf5bf6217eef997b8cbc4097fe8397fd970e03861a54c023ccb624",
+    "bytes": 1905
+  },
+  {
+    "path": "docs/experiments/la-gmm-complexity/data/k-4/scores.txt",
+    "sha256": "161620bc6a7314a1667f71afd932d05dd3d9377806ea7fd4e83465c4c512d167",
+    "bytes": 38639
+  },
+  {
+    "path": "docs/experiments/la-gmm-complexity/data/k-4/summary.json",
+    "sha256": "37d4b3719cc032a2e0d6b42b7392541c21eea000347eef8068ec2b6f8b888649",
+    "bytes": 1930
+  },
+  {
+    "path": "docs/experiments/la-gmm-complexity/data/k-8/scores.txt",
+    "sha256": "12b4ff91e54d09695c697dcd46b61a065ee7d7a0fd1c09a837ccb1499598624c",
+    "bytes": 38483
+  },
+  {
+    "path": "docs/experiments/la-gmm-complexity/data/k-8/summary.json",
+    "sha256": "3441a22aeba55d4ff26056c3b236913710a03109297328984514a7e3b76585b0",
+    "bytes": 1915
+  },
+  {
+    "path": "docs/experiments/la-gmm-complexity/data/k-16/scores.txt",
+    "sha256": "48b9762d134547c3e712e53f8ab50d4efee2ea08e739e63651dc1443056925e6",
+    "bytes": 38462
+  },
+  {
+    "path": "docs/experiments/la-gmm-complexity/data/k-16/summary.json",
+    "sha256": "981ccb326a823f3835df7aec7c26b7254787aa07c0750b9f74cf6c5ccab35d84",
+    "bytes": 1922
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-42/summary.json",
+    "sha256": "5f3b6c38829da3786cce4e0cc7042e198c82161bb3583083772a51e202f8ffe4",
+    "bytes": 1678
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-42/history.csv",
+    "sha256": "ba9b6e68010ba3ad9de49a713e6b51dd83d7d7a1faaa92adf8d1d8641835d3fa",
+    "bytes": 3192
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-42/scores.txt",
+    "sha256": "053e29b42453c01738b3d6d17368f9c32da023d55e02b8f1b0dfaf619df55ada",
+    "bytes": 806960
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-44/summary.json",
+    "sha256": "abfd11cca9eaa3682b83ec4b5e471760212712004a001588409b8df43e18f715",
+    "bytes": 1817
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-44/history.csv",
+    "sha256": "76ed9cb89ff3220f4872b7051bb043335611ab07d5e8b03d680b911022053f47",
+    "bytes": 2732
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-44/scores.txt",
+    "sha256": "a7d03bc9e2be3a9210f23cd0f427c594e475558d03959370c0e16c022322df8f",
+    "bytes": 807750
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-45/summary.json",
+    "sha256": "09863100e125c96f5eb930e7013dcc7237f57c5fc30fbce5625d7b4e8c523128",
+    "bytes": 1820
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-45/history.csv",
+    "sha256": "4d2e3328a6ca2717e1232a5c4a4ed0839f44749f96e5d9e0d89c6b2689c91727",
+    "bytes": 3202
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-45/scores.txt",
+    "sha256": "470f38035e9887fced2ccb6520b62424c54d7e416f08248012f08286f5cb7808",
+    "bytes": 805378
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-42/summary.json",
+    "sha256": "89c9b9bd29f52471f71289895649a364c1d8ce260088f323259fb6301038f43d",
+    "bytes": 2134
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-42/history.csv",
+    "sha256": "bacc7960b57e785261bba85d35c30465dfd206755fbe18d174a49cf70403bb91",
+    "bytes": 3492
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-42/scores.txt",
+    "sha256": "7cc599b79db90c8d67433a5d7e081e5625e3de78b8b48f6131104243aa4d368a",
+    "bytes": 805622
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-44/summary.json",
+    "sha256": "f8fd9c6e6806b1ca304be5fdcce114c17c05bc867a60113087c732a429dd2697",
+    "bytes": 2130
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-44/history.csv",
+    "sha256": "148bcebd63b0f27cf05dc49556abbd3dd42ad77c614585c804a02a636656fdf3",
+    "bytes": 2260
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-44/scores.txt",
+    "sha256": "a38500ebd77c1462db7e59919d17cdd6334661b77ae0eb77441bd84e4293e78a",
+    "bytes": 804195
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-45/summary.json",
+    "sha256": "3a66e4ae245a1240bc484a08f5469b7c38cc5bbb770430ce7c2f7ebd11312c7c",
+    "bytes": 2133
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-45/history.csv",
+    "sha256": "ba644ca172db27c60cb68d75d6f674b52f87461512e924bc6cc54477a5551119",
+    "bytes": 3284
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-45/scores.txt",
+    "sha256": "5743f97a0befb2e04e62e4038737d68230caca4ef725cb8c072092ffa6a466f1",
+    "bytes": 805599
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/results/k-512/summary.json",
+    "sha256": "ad7f270688083326a8d3f164641f8418ff05d908b55f2f887a224a4985dbb7ba",
+    "bytes": 2168
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/results/k-512/params.npz",
+    "sha256": "332341d8f4fb2a1f75bb25668874233402a442c2e6f7d3534e14d074573a26ca",
+    "bytes": 992820
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/la2021/k-512/scores.txt.gz",
+    "sha256": "59e5d86f155c033ea4742c44e41580fe8252b13ec07d592a49e67fe9b2919cae",
+    "bytes": 2559906
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/la2021/k-512/verification.json",
+    "sha256": "628b70e775c5fc7387cbe85f7329b2f8a5ffb90058c20204643d64a440e1001c",
+    "bytes": 535
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/la2021/k-512/metrics.json",
+    "sha256": "977d54604e109ec915bb3eba0572624b732b23d959e75ddae36a75da4721573d",
+    "bytes": 439
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/la2021/k-512/conditions.csv",
+    "sha256": "a1b1442ddfe04ed9a6540a039c4b70670ab28e1e33f5a97a1ce929f76fc3fe5e",
+    "bytes": 5325
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/results/k-512-seed-43/summary.json",
+    "sha256": "5b3720448609102515754ef69c47427c5b44536dfec02a36dc2eed6318f2be49",
+    "bytes": 2172
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/results/k-512-seed-43/params.npz",
+    "sha256": "5f6c529b73efa1c782eb36c3d16cfd397192c2695d1b0161d950d143d204c702",
+    "bytes": 992820
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/la2021/k-512-seed-43/scores.txt.gz",
+    "sha256": "7a5997ecdfa4842e99daf54060b7c9af901614cb578ac9e52aa04f6eac266552",
+    "bytes": 2560410
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/la2021/k-512-seed-43/verification.json",
+    "sha256": "2c27b6d82871515c71619ad1aac04b9be585fdaf5cd109ea9589e79aa0704ab0",
+    "bytes": 533
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/la2021/k-512-seed-43/metrics.json",
+    "sha256": "e56bde2023c473cbd1cd806379d4ea5ce3ee327fa68c31c10d8b7cd410fc37e7",
+    "bytes": 446
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/la2021/k-512-seed-43/conditions.csv",
+    "sha256": "39b591978a7cfa3ef40d104971ad99fcf04120d97046751df8ce66f4cfe1218c",
+    "bytes": 5320
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/results/k-512-seed-44/summary.json",
+    "sha256": "24a5227ca7bc99b6efb48560684e72a6c14981952e01d042a8f4ec127c1f76df",
+    "bytes": 2169
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/results/k-512-seed-44/params.npz",
+    "sha256": "2c97af77068f6bc98d7a1f6f90b6ef017d60b182790b2a31eed9520aae80ab41",
+    "bytes": 992820
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/la2021/k-512-seed-44/scores.txt.gz",
+    "sha256": "bd924a6f55bc743e0718618afde943542a8acd4d23fff3ef8a0925d112734699",
+    "bytes": 2559422
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/la2021/k-512-seed-44/verification.json",
+    "sha256": "b95ab6ba603b6946496a2fa36571c5dec9b8b80c4e4cb281889f91a0f6462f28",
+    "bytes": 535
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/la2021/k-512-seed-44/metrics.json",
+    "sha256": "9ec09cd86ff0711067b7fac2173e48393ef9fa3268fa3cfa1a22ff42bcc02503",
+    "bytes": 448
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/la2021/k-512-seed-44/conditions.csv",
+    "sha256": "f8041f7326136846cec7f8d06753396580af670ae09ac88b0be83b265afad6f3",
+    "bytes": 5340
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-42/params.npz",
+    "sha256": "9bcb85007c4b624af9dd5f14763a55bab957e53510213d1a8477c281a87e44b6",
+    "bytes": 1095594
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-42/scores.txt.gz",
+    "sha256": "bc63e1b52ba262b8a985293dcb76174c8832b0d09cc71a8cb4f515186f925e7c",
+    "bytes": 2389727
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-42/verification.json",
+    "sha256": "8f4d9a556183e03c132e51fdf7df83d993909f35703d3c524e7471cc80f57a1a",
+    "bytes": 535
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-42/metrics.json",
+    "sha256": "cac160c8800d25d95e53594f1452d92d84d0a2a26874b0179ff02f885948c96e",
+    "bytes": 462
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-42/conditions.csv",
+    "sha256": "39e177bb85464f5035b6edfdb180e286e71395dd3cc96f87dbb0e08fdb09f1ad",
+    "bytes": 5311
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-44/params.npz",
+    "sha256": "628a52a9a5f1eb3ef98e3e2e77cf6f303f8ccb8d16f45b854b336d89b87ddeb8",
+    "bytes": 1095594
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-44/scores.txt.gz",
+    "sha256": "278713965d3bb3fc2abfc1329e7ca0767c1ca1b18f0bf0324ef62edb21a6a865",
+    "bytes": 2371678
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-44/verification.json",
+    "sha256": "0c0c74d5cb138521eac8ae102a3260ec46ffb81f4ae2f382866317673ffd3ed7",
+    "bytes": 535
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-44/metrics.json",
+    "sha256": "7daf693bd27d1d05efd9bbaaefc7476290ed0b6faf23bbd3595752b5aef868c9",
+    "bytes": 464
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-44/conditions.csv",
+    "sha256": "83da5c078e5a3625f4298f0ac23fedfbd4fe8f76e180d7645b4402b7fbb33dc3",
+    "bytes": 5249
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-45/params.npz",
+    "sha256": "80d91468677b69f439570bbecb06df325a3f4652fb1254339cef90907959dc4f",
+    "bytes": 1095594
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-45/scores.txt.gz",
+    "sha256": "f177e636f799d9d74a6f03c20ccd7a01641513465dcbf8321c2436b43860afdc",
+    "bytes": 2396225
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-45/verification.json",
+    "sha256": "69b3f317b1f9247e745b4047c083475f8357b9993bde50ea4a66683f096c6b4a",
+    "bytes": 535
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-45/metrics.json",
+    "sha256": "4dbf6930bab95f0b8d64f8f31c806958d3e82129b5f546fe657060d1bb9d76db",
+    "bytes": 463
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-45/conditions.csv",
+    "sha256": "2eadd18504aab38bc61c4603a5c6a3b5d5019b1645b5ea24ddbbb269d1d945fa",
+    "bytes": 5293
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-42/params.npz",
+    "sha256": "89c63d9088a3e6d41572cb3bbaff0131ab56ee7d5c4802bd1630482f76327307",
+    "bytes": 1095594
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-42/scores.txt.gz",
+    "sha256": "c8fc1f241ffc023457bb411fd0705968ca52342d504efdf6da9ff2caab3dfaf9",
+    "bytes": 2451158
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-42/verification.json",
+    "sha256": "7d8613e8e4c23bb821635baff8b79f02826a0c490d6351b2390d624c7922efc0",
+    "bytes": 533
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-42/metrics.json",
+    "sha256": "bfdacf4a181b3a62ea8637a506d96a50c0d07b0200d44fb8000ae17b93522323",
+    "bytes": 472
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-42/conditions.csv",
+    "sha256": "a2fa20a4e3dfa8525ae9142d2f3f8c0c4acbfa82839af0f3fe1774119779e5ff",
+    "bytes": 5318
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-44/params.npz",
+    "sha256": "723f498574413fada42fe83e0b5a5d378a98586bbca65923bec362445af9ec75",
+    "bytes": 1095594
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-44/scores.txt.gz",
+    "sha256": "9ba0809c47a495d515119bd004adafb847966aed75666ba999a1092f755674de",
+    "bytes": 2462491
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-44/verification.json",
+    "sha256": "395c6eadbc0eff9bae442e3f4fd8e57f63f21f623b3141213d53975db6a71444",
+    "bytes": 532
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-44/metrics.json",
+    "sha256": "45ec27c95c5ab7e35863c532a4e9d987c482791e8b0a46baa5fef35a65ba254b",
+    "bytes": 472
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-44/conditions.csv",
+    "sha256": "6c6036d568244e090c71e2c816aef402c02799c421e3857c7780bc125c67bd19",
+    "bytes": 5328
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-45/params.npz",
+    "sha256": "46e8a983ffbf1cc8d03dd6763676b067e8ab32eac17be5e46ea25469e886decf",
+    "bytes": 1095594
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-45/scores.txt.gz",
+    "sha256": "ed964a88876302c28f2bb4441e0a83f1eaee9d59e5fc19aabd3c5e08351c903a",
+    "bytes": 2433079
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-45/verification.json",
+    "sha256": "86b38b4925f0d4cf81238e99314d90001aaa931b5591e97c222b030b570827c2",
+    "bytes": 535
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-45/metrics.json",
+    "sha256": "de3209ce9f199520bf8e6569819a13f8498ab4749ab4536d860e662336c4fd90",
+    "bytes": 473
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-45/conditions.csv",
+    "sha256": "7ea82fc72e9ffe63b7dd1425609af05bdae2fefe11cd54808b9190340a83a63b",
+    "bytes": 5266
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-ablation/cmvn-only/results/k-512/summary.json",
+    "sha256": "4f1ea964ae71417c4701522bc8ead77ccc9cf460e090f03a7dfe65317c78d264",
+    "bytes": 2176
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-ablation/cmvn-only/results/k-512/params.npz",
+    "sha256": "ec5b860f4bbaf58be3635a6fcbba4302928669007fbf376b6189ab85ddd8486a",
+    "bytes": 992820
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-ablation/cmvn-only/la2021/k-512/scores.txt.gz",
+    "sha256": "7c274f761b900e1bbc0cb1b12ec84619cdfbfabcbae82f0543b83b9f7f8312aa",
+    "bytes": 2562063
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-ablation/cmvn-only/la2021/k-512/verification.json",
+    "sha256": "bc9a973bee9bd115da7f98a102211f9c809c0b76f8385fd5d07a7604ef29ce14",
+    "bytes": 533
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-ablation/cmvn-only/la2021/k-512/metrics.json",
+    "sha256": "fa7a11738ec5a770d2b94ae688b3db88feeca8d1b93052a0e725840930184fb1",
+    "bytes": 453
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-ablation/cmvn-only/la2021/k-512/conditions.csv",
+    "sha256": "97216000f6317da3fc1ef5dfea31015daaa0ea3668270fe9e7559f1ee8e30f7c",
+    "bytes": 5232
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-ablation/frequency-only/results/k-512/summary.json",
+    "sha256": "4662dd7be93ec5b392a7d4dad423d910d54cf127ba1fa340bfa8dcfed7dfcad0",
+    "bytes": 2169
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-ablation/frequency-only/results/k-512/params.npz",
+    "sha256": "06dffc6a92763792b8a65daaee3423e37e7e61033fb4c4773d65b3dba1fa2059",
+    "bytes": 992820
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-ablation/frequency-only/la2021/k-512/scores.txt.gz",
+    "sha256": "22187b89888f8051bfb33b3b0d6bb71b91dc2131494178b9afb79002c886cd59",
+    "bytes": 2541292
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-ablation/frequency-only/la2021/k-512/verification.json",
+    "sha256": "440a91d9b51cb4b8664dbe703edbc9b5dd2202b4dbc15b63bccfdfd1a8e58fed",
+    "bytes": 533
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-ablation/frequency-only/la2021/k-512/metrics.json",
+    "sha256": "df9de2b538640c3b0c5f8bbc67694f5548437ce1acb1b38901500d9ec5a30648",
+    "bytes": 454
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-ablation/frequency-only/la2021/k-512/conditions.csv",
+    "sha256": "a56e0003a1416e02aca3e420113dddf268e7191895727d767c4a97a997c253f4",
+    "bytes": 5260
+  },
+  {
+    "path": "docs/experiments/la-full-k-grid/results/k-128/summary.json",
+    "sha256": "2c4c696596fb6e9f016b06a2b7d88837bbb140fcff85da724c1c9c0c3a5d1ee8",
+    "bytes": 2102
+  },
+  {
+    "path": "docs/experiments/la-full-k-grid/results/k-128/params.npz",
+    "sha256": "194f334497500c6f7a97949f3eca1b8af5bcc08669695862506a64dec4f013f2",
+    "bytes": 249396
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/k-128/scores.txt.gz",
+    "sha256": "880debe72e1b2b00b5fab5f1bd948259b35e32805796a11c264139790e8a4123",
+    "bytes": 2571756
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/k-128/verification.json",
+    "sha256": "618e834c7947992ff82d211162836f8cd02ac15fd772b81004a76a14e624cd42",
+    "bytes": 504
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/k-128/metrics.json",
+    "sha256": "d3f1abd3233cb6acbd73b377e6b58d566560cfd796844d007d227c1c797bd64e",
+    "bytes": 315
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/k-128/conditions.csv",
+    "sha256": "72f649359c5d491826d8cc26cda3c1653d05cd54e153e950ceb25737e59901a3",
+    "bytes": 5265
+  },
+  {
+    "path": "docs/experiments/la-full-k-grid/results/k-256/summary.json",
+    "sha256": "f88491243fd076a997f5944f4d32bc64e21053c8e9c96c30598d49d06c9b8603",
+    "bytes": 2102
+  },
+  {
+    "path": "docs/experiments/la-full-k-grid/results/k-256/params.npz",
+    "sha256": "d983db60fd7769df8dae41f833c8e1ff0947b2bb60dcb62c8897b31114e4fb24",
+    "bytes": 497204
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/k-256/scores.txt.gz",
+    "sha256": "2cbefb778a6a59aa1fa1ea17f6ee807b9238262092b5e55b06262430cb5b3450",
+    "bytes": 2570867
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/k-256/verification.json",
+    "sha256": "48a5b4d244559c857d63c32480b927e3f99a7c49455e69adff1757932740e45a",
+    "bytes": 498
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/k-256/metrics.json",
+    "sha256": "a5054efae3806781e96390fb0a139dd235cb07464abc60d09f0476519bc066af",
+    "bytes": 311
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/k-256/conditions.csv",
+    "sha256": "e6b9498b72e4ee7a992dbfaa426da0ee742e2693e3aa3d86fffe919c8754cbf8",
+    "bytes": 5185
+  },
+  {
+    "path": "docs/experiments/la-full-k-grid/results/k-512/summary.json",
+    "sha256": "de7f9c58f8bde3ca5d33c7286bb764d8a3822d47a1314e1260065514fe4ecac2",
+    "bytes": 2120
+  },
+  {
+    "path": "docs/experiments/la-full-k-grid/results/k-512/params.npz",
+    "sha256": "8b77bf5b692089aa16b9ec29bd2e13af940814c830d29c63dc472c45ced332b0",
+    "bytes": 992820
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/k-512/scores.txt.gz",
+    "sha256": "34d9232115115ed506ce798a77c1a1315c98c27862c92f605ddaa709cb195384",
+    "bytes": 2569764
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/k-512/verification.json",
+    "sha256": "eac81e387acebc93e695a22a5f68ff375539b5efd80e899cf837dabc63562072",
+    "bytes": 532
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/k-512/metrics.json",
+    "sha256": "7d0c77c13cb17e727a5b4286b44dea79c50a814037b8ae5fe8a877a757fb025b",
+    "bytes": 312
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/k-512/conditions.csv",
+    "sha256": "40f38a95edf893a3d1859ea923fc270062a54d89a60e629e29f540476bbb2cca",
+    "bytes": 5189
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/official/metrics.json",
+    "sha256": "9d10d713f4f37a8d364c7996ba4213911b8efcaa2dcbcdb3cdb3a94914e7c7fe",
+    "bytes": 217
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/official/conditions.csv",
+    "sha256": "439a670f854c6f13fc8022739ccab6a323a5400860fcf05b4fd7fbc0958fdca3",
+    "bytes": 5258
+  },
+  {
+    "path": "docs/experiments/la-em-convergence/summary.json",
+    "sha256": "1dc3fffa2fbec31c3635fe908a6868c356b1941f8a020f223af859095ce11f72",
+    "bytes": 1753
+  },
+  {
+    "path": "docs/experiments/la-full-k-grid/results/comparison.csv",
+    "sha256": "ac63961d61d8583874cfa5080112dabc14161f3b980bb41bb5b6d4d5215b2f16",
+    "bytes": 1772
+  },
+  {
+    "path": "docs/experiments/la-gmm-complexity/comparison.csv",
+    "sha256": "15801da12a47aa91baf553854132b84a34132c8aaac9e852c7c4f1473f9fa093",
+    "bytes": 493
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-gmm/pcm-audit.json",
+    "sha256": "71c40728883417c7af81fbe662299fb384bca8481644dbee9980e7d13d30d541",
+    "bytes": 1355
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/k-selection/k-selection.csv",
+    "sha256": "238a374225bfd1a8b080f27977b0a06d3c7fa476d37c118f23bfc040742c9757",
+    "bytes": 1282
+  },
+  {
+    "path": "docs/experiments/la2021-lfcc-4k-cmvn/k-selection/selected_k.json",
+    "sha256": "6305c71e8752051d5a86fd24b9b4274ee8dd1358678f2d665793a85ccaedf446",
+    "bytes": 630
+  },
+  {
+    "path": "docs/project-closeout/verified-results.csv",
+    "sha256": "11e3284c1c3264c338e1b5e904c42afa85ad4bb6635ba2ef09c6230c1835a788",
+    "bytes": 4397
+  },
+  {
+    "path": "docs/project-closeout/verified-results.png",
+    "sha256": "1d0b5227757cfef6cde732cfc30783bdd46e4c6f3e5ed2cdedd569a1ea4bccb2",
+    "bytes": 76962
+  },
+  {
+    "path": "docs/project-closeout/evidence/verify2021-summary.txt",
+    "sha256": "9fac94c115abddd0a3872a318da319a74789c5b0827d397c78ee6b7d2fc06b5f",
+    "bytes": 1421
+  },
+  {
+    "path": "docs/project-closeout/evidence/official-references.json",
+    "sha256": "b0a3d8821bf9bd9fb04035ec585c217deb0fd53c965512be45a6d121d1a925f2",
+    "bytes": 1152
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm-screening.md",
+    "sha256": "6cfeb25096ae9e8ba2b0bf5f9a5654277e8f04ca84e34f5d1e85dece9cc53f6e",
+    "bytes": 3426
+  },
+  {
+    "path": "docs/project-closeout/evidence/verify-frequency.txt",
+    "sha256": "225b3236238c00cd0cab9deab9eb491bc3335e3d4b650520628b3d1db591dd61",
+    "bytes": 99
+  },
+  {
+    "path": "docs/project-closeout/evidence/verify-grid.txt",
+    "sha256": "2d24c63e4127cdfbc63ebe1b883d22b0b8385432ab659931a3fc0e4ac6d2d59a",
+    "bytes": 466
+  },
+  {
+    "path": "docs/project-closeout/evidence/pr17-code-check.json",
+    "sha256": "1357edc57e9cd60646c075e33a23f047fd8fcf456790d6864a9d6c2fd16d303d",
+    "bytes": 343
+  },
+  {
+    "path": "docs/project-closeout/evidence/verify-gmm-cmvn.txt",
+    "sha256": "08b70512db9bb146e891a17fce871b689ca868baeb768f787121c4f1e2ebdc62",
+    "bytes": 199
+  },
+  {
+    "path": "docs/project-closeout/evidence/merge-record.json",
+    "sha256": "8a2524888886e2cddab8cad1ab22824711c0795dd08d17be26b08389372ae5e1",
+    "bytes": 1405
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-lcnn-selection.md",
+    "sha256": "bf903dc6f6b204a6af5e6a1b0eafa98ea4d1581eba999aa54ab282be0fe7f1b7",
+    "bytes": 5417
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-source-provenance.json",
+    "sha256": "942d8c57a3403b0333040bc149a11acadc408006037d2a8295df906c0699bf24",
+    "bytes": 6682
+  },
+  {
+    "path": "docs/project-closeout/evidence/validation-summary.json",
+    "sha256": "5568f18ae8393a02dbcb37523f96190cc9a804144ed9e724cbbcb5b29ea9c285",
+    "bytes": 1795
+  },
+  {
+    "path": "docs/project-closeout/evidence/verify-cmvn.txt",
+    "sha256": "1ef20839c47dbad82cd8010a6e7da09313ac44799177930d5af6181a31f3f010",
+    "bytes": 100
+  },
+  {
+    "path": "docs/project-closeout/evidence/additional-checks.json",
+    "sha256": "526c4441d176ad230e3f8ffdb19aedadf52105388c6c9b34ede0bf8150a1f71e",
+    "bytes": 1318
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/vadcmvn-k128-s42/metrics.json",
+    "sha256": "d8c7dcf53dad6caf3e2b39d108b5ac94802237e14f9c73018ccc334514bdfca8",
+    "bytes": 6211
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/vadcmvn-k128-s42/config.json",
+    "sha256": "678d0242979b92c305976e1328366549d04f6fae8089825675e7214c780db559",
+    "bytes": 2093
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/tel-aug-cmvn-k128-s42/metrics.json",
+    "sha256": "8fccf0262c21eb34f1abd1ac3a93fe621b2df61f213b063a38a423b3733739f8",
+    "bytes": 5375
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/tel-aug-cmvn-k128-s42/config.json",
+    "sha256": "1da962c12de47ac671b0211dd28338efdc8162f7e4cf45b4060ab593ccbeed24",
+    "bytes": 3299
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/4k-cmvn-k128-s42/metrics.json",
+    "sha256": "11c7b9f4f8b4a5f9dca0abc0216208f1f64013c4b754b4b8c2254fab728b6605",
+    "bytes": 5361
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/4k-cmvn-k128-s42/config.json",
+    "sha256": "4471230301d49d03009eb7a26e712eba60211f7cc10f7dc44591744b9329116d",
+    "bytes": 1803
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/raw-k128-s42/metrics.json",
+    "sha256": "18facd97fb0d72fdd08e8e8b874f64bc1139a02a76b8907c456fabf17fb81bd1",
+    "bytes": 4174
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/raw-k128-s42/config.json",
+    "sha256": "f3343de4c2b58075b3000e5981dc8e78985daf3f852aa4449ae330e13a5b4eda",
+    "bytes": 1465
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/cms-k128-s42/metrics.json",
+    "sha256": "f5adad44b4fc2fefb81203ff01560f91dddcccbb9afa7858bc3fe007c0388b58",
+    "bytes": 3652
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/cms-k128-s42/config.json",
+    "sha256": "6a51fce4db38cd554c6acd5e874ae1ececcb0817f1a0cd357bef6d042edffed1",
+    "bytes": 1497
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/cmvn-k128-s42/metrics.json",
+    "sha256": "4c466ccb325bd8657eee64807f9fc1ff3946d16081647c4ee960329405190995",
+    "bytes": 3657
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/cmvn-k128-s42/config.json",
+    "sha256": "fc54e84a1c66833e248974a546fa94e43de27f0f419f758c3e966a58f6c93a94",
+    "bytes": 1499
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/sw3s-k128-s42/metrics.json",
+    "sha256": "dbd59871ea41d9105dcbddfa35474bb9cb37fae33398b22a61658a812cd7bc2c",
+    "bytes": 5352
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/sw3s-k128-s42/config.json",
+    "sha256": "fdce61ec148d3f8421a439f708986806bf0d235ed1bc4e71f2757812148b6bd2",
+    "bytes": 1811
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/4k-aug-cmvn-k128-s42/metrics.json",
+    "sha256": "e7acff9ee215f823a2212c965bac8688ca57cc091124052a8cffef3c65c12b12",
+    "bytes": 5373
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/4k-aug-cmvn-k128-s42/config.json",
+    "sha256": "497096c1dc6fe48439651932cd1d6a4a944473ad1c5773abe49767ae72e786d4",
+    "bytes": 3285
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/aug-cmvn-k128-s42/metrics.json",
+    "sha256": "5660f75558e95cd07d0c4a2e3ae71bfed2aa7a5a6ac0976121c35a09de58e5b6",
+    "bytes": 5360
+  },
+  {
+    "path": "docs/project-closeout/evidence/exploratory-gmm/aug-cmvn-k128-s42/config.json",
+    "sha256": "328e38ab0d61c81dbf28fb1b28776ddde43a305f5bafd77fa566217b96667d2a",
+    "bytes": 3189
+  }
+]
