@@ -1,0 +1,5 @@
+# LCNN training and scoring (scripts/la_lcnn.py train / score): the GMM environment plus torch.
+# Install the torch build that matches the machine (CUDA, Apple MPS or CPU); developed against
+# torch 2.13.0. Cache building, cache checks and 2021 metrics need only requirements-gmm.txt.
+-r requirements-gmm.txt
+torch

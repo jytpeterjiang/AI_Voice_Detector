@@ -13,7 +13,7 @@ from .verify import result_name
 def check_audio(data, results, components, seeds=(42,)):
     rows = baseline.read_protocol(results / "dev.txt")
     groups = sorted({(r.label, r.attack) for r in rows})
-    features = json.loads((results / "cache.json").read_text()).get(
+    features = json.loads((results / "cache.json").read_text(encoding="utf-8")).get(
         "features", "lfcc-spafe"
     )
     frames = {}
@@ -26,7 +26,7 @@ def check_audio(data, results, components, seeds=(42,)):
     with_seed = list(seeds) != [42]
     for k, seed in ((k, seed) for k in components for seed in seeds):
         folder = results / result_name(k, seed)
-        summary = json.loads((folder / "summary.json").read_text())
+        summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
         normalization = summary.get("normalization", "none")
         models = {}
         for label in ("bonafide", "spoof"):
@@ -40,7 +40,7 @@ def check_audio(data, results, components, seeds=(42,)):
             model.precisions_cholesky_ = 1 / np.sqrt(var)
             models[label] = model
         scores = dict(
-            line.split() for line in (folder / "scores.txt").read_text().splitlines()
+            line.split() for line in (folder / "scores.txt").read_text(encoding="utf-8").splitlines()
         )
         errors = []
         for audio_id, x in frames.items():
@@ -51,7 +51,7 @@ def check_audio(data, results, components, seeds=(42,)):
         report[folder.name if with_seed else k] = float(max(errors))
     key = "max_absolute_score_error_by_model" if with_seed else "max_absolute_score_error_by_k"
     (results / "audio-verification.json").write_text(
-        json.dumps({"ids": list(frames), key: report}, indent=2)
+        json.dumps({"ids": list(frames), key: report}, indent=2), encoding="utf-8", newline="\n"
     )
     print(
         "Fresh audio comparisons",

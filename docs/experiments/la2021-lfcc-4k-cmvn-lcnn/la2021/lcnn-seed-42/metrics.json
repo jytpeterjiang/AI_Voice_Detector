@@ -1,0 +1,16 @@
+{
+  "trials": 148176,
+  "bonafide": 14816,
+  "spoof": 133360,
+  "eer_percent": 12.93193953002056,
+  "min_tDCF": 0.4642847013703366,
+  "eval_eer_threshold": -4.170371055603027,
+  "false_reject": 1916,
+  "false_accept": 17246,
+  "model_sha256": "9bcb85007c4b624af9dd5f14763a55bab957e53510213d1a8477c281a87e44b6",
+  "model": "la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-42",
+  "classifier": "lcnn",
+  "seed": 42,
+  "features": "lfcc-4k",
+  "normalization": "cmvn"
+}

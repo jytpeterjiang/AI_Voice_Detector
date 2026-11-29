@@ -59,6 +59,18 @@ python scripts/la_small_run.py score   --data-root "/path/to/LA" --run-dir "../l
 
 **下一阶段建议先完成 LFCC-GMM 的模型分析、正式 Baseline 和泛化评估，再扩展 CQCC 与深度学习模型。**
 
+> **更新（2026-11-21）：** 下面 A/B/C 各项除 B3 外均已完成，LFCC-GMM 这条线到此收尾。后续的深度模型对照、Demo 和展示安排见 [NEXT_STAGE_PLAN.md](NEXT_STAGE_PLAN.md)。原有规划内容保留不动，各项的现状写在对应位置，规划与实际的出入见文末“规划与实际的出入”。
+
+| 项目 | 状态 | 依据 |
+| --- | --- | --- |
+| A 小样本验证 | 已完成 | 本文前半部分的小样本流程与 K=2 结果 |
+| B1 EM 收敛 | 已完成 | [la-em-convergence](experiments/la-em-convergence/README.md) |
+| B2 K 复杂度 | 已完成 | [la-gmm-complexity](experiments/la-gmm-complexity/README.md)、[la-full-k-grid](experiments/la-full-k-grid/README.md)（K=2–512） |
+| B3 数据量–EER | 未做，可选 | 不影响结论，时间不够只在报告的后续工作里提 |
+| C1 中等规模标定 | 没有单独做 | 直接做了全量，见 C2 |
+| C2 完整 K=512 基线 | 已完成 | [la-full-k-grid](experiments/la-full-k-grid/README.md) |
+| C3 2021 LA 评测 | 已完成 | [la2021-lfcc-gmm](experiments/la2021-lfcc-gmm/)、[la2021-lfcc-4k-cmvn](experiments/la2021-lfcc-4k-cmvn/README.md) |
+
 ### A. 小样本验证（Feasibility）
 
 已完成基本训练和评估流程：
@@ -69,6 +81,8 @@ python scripts/la_small_run.py score   --data-root "/path/to/LA" --run-dir "../l
 - LFCC 特征形状为 `[60, T]`，输入 GMM 前转置为 `[T, 60]`。
 
 目前的小样本结果主要用于验证实验链路，不作为正式基准性能。
+
+**现状：已完成。** 本文前半部分的小样本流程已跑通。
 
 ### B. 模型分析（Model Study）
 
@@ -94,11 +108,19 @@ Spoof GMM 在第 14 轮满足收敛条件，但充分收敛并没有降低 Dev E
 
 接下来优先进行 B2，并根据资源情况完成必要的 B3。
 
+**现状（2026-11-21 更新）：**
+
+- **B1 已完成。** 结果与图见 [la-em-convergence](experiments/la-em-convergence/README.md)。
+- **B2 已完成。** 2,400 条训练、1,200 条开发音频的 K=2–16 对照见 [la-gmm-complexity](experiments/la-gmm-complexity/README.md)；完整 Train / Dev 的 K=2–512 网格见 [la-full-k-grid](experiments/la-full-k-grid/README.md)，其中 K=128 和 K=256 的 Dev EER 为 0，K=512 为 0.00224%。
+- **B3 未做，定为可选。** 它不影响结论，时间不够就只在报告的后续工作里提。
+
 ### C. 正式 LFCC-GMM Baseline
 
 **C1 · 中等规模资源标定**
 
 建议先使用约 2,000 Train / 1,000 Dev、K=64 的配置，检查特征提取和模型训练的耗时、内存及磁盘需求。
+
+**现状：没有单独做。** 直接做了全量训练，资源需求在 C2 中一并记录。
 
 **C2 · 完整 Baseline 训练**
 
@@ -111,6 +133,8 @@ Spoof GMM 在第 14 轮满足收敛条件，但充分收敛并没有降低 Dev E
 - 固定训练配置、随机种子和数据协议。
 - 保存完整实验记录，确保可复现。
 
+**现状：已完成。** 完整 Train / Dev 的 K=2–512 全部训练完成，每个 K 运行一次，种子 42，记录和复算命令见 [la-full-k-grid](experiments/la-full-k-grid/README.md)。
+
 **C3 · 独立泛化评估**
 
 冻结模型和超参数后，使用 ASVspoof 2021 LA Evaluation：
@@ -121,3 +145,15 @@ Spoof GMM 在第 14 轮满足收敛条件，但充分收敛并没有降低 Dev E
 - 分析不同攻击类型和音频条件下的错误。
 
 2021 Evaluation 不应参与模型选择和超参数调整。
+
+**现状：已完成。** 旧特征（K=128 / 256 / 512）的评测见 [la2021-lfcc-gmm](experiments/la2021-lfcc-gmm/)，真实 0–4 kHz 特征加逐句归一化的 K=512（三个种子）见 [la2021-lfcc-4k-cmvn](experiments/la2021-lfcc-4k-cmvn/README.md)。官方 LFCC-GMM 分数文件由本仓库用同一评测包复算，见 [official](experiments/la2021-lfcc-gmm/official/metrics.json)。
+
+## 规划与实际的出入
+
+以下数字以各实验目录的 README 和 `metrics.json` 为准。
+
+1. **特征频带与归一化。** 原规划按“参考官方完整配置”假设特征是 0–4 kHz。实际上旧特征因 spafe 0.3.3 的频点标注问题，滤波器覆盖真实 0–8 kHz。改为真实 0–4 kHz 并加逐句均值方差归一化后，2021 LA eval 合并 EER 从旧特征 K=128 的 30.16%（K=512 为 33.52%）降到三个种子平均 10.64%（K=512，min t-DCF 均值 0.3923）。官方 LFCC-GMM 分数文件的合并 EER 为 19.30%（min t-DCF 0.5758），它不是同配置对照，只能并列参考。代价是干净条件变差：无编解码 EER 从旧特征 K=128 的 4.73% 升到 8.62%。详见 [la2021-lfcc-4k-cmvn](experiments/la2021-lfcc-4k-cmvn/README.md)。
+2. **选择过程与“冻结后再评测”不完全一致。** 2019 Dev 在 K≥128 时已饱和（K=128、256 的 EER 为 0，K=512 为 0.00224%），无法用来选 K。新配置的 K 是按 2021 progress 子集和带编解码副本的 2019 Dev，在 {64, 128, 256, 512} 内选的；频带和归一化方式的选择过程中 eval 指标是可见的。这与上文“2021 Evaluation 不应参与模型选择和超参数调整”的要求不完全一致，所以新配置的 eval 数值不是严格意义上的留出测试结果。
+3. **固定阈值的跨库问题只是减轻，没有解决。** 沿用 2019 Dev 的 EER 阈值，新配置三个种子在 2021 eval 上的误拒率为 17.94% / 18.01% / 16.87%，误接收率为 7.50% / 7.29% / 7.76%（见新目录 README 和各模型的 `verification.json`）。旧配置 K=128 / 256 / 512 的误拒率为 69.17% / 56.32% / 40.84%，误接收率为 11.91% / 15.19% / 27.09%。真人被大量误拒的现象明显减轻，但误拒和误接收仍不对称，阈值没有校准好。
+
+**结论：LFCC-GMM 这条线到此收尾，不再继续调参。**

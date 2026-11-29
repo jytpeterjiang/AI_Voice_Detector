@@ -3,6 +3,9 @@
 Without --results this checks the archived K grid and official scores. A result folder
 <set>/la2021/<name> was scored with the model <set>/results/<name>. --write first
 creates its metrics, conditions, errors and verification files from scores.txt.gz.
+The set may also lie outside docs/experiments (for example a fresh LCNN run directory);
+paths are then recorded relative to the set's parent. A model summary.json with
+"classifier": "lcnn" is recorded by classifier and seed instead of K.
 """
 import argparse
 import gzip
@@ -43,6 +46,14 @@ def close(actual, expected):
     np.testing.assert_allclose(actual, expected, atol=1e-10, rtol=0)
 
 
+def relative(path):
+    """Name of a set/kind/name folder: relative to docs/experiments, else to the set's parent."""
+    try:
+        return path.relative_to(EXPERIMENTS).as_posix()
+    except ValueError:
+        return path.relative_to(path.parents[2]).as_posix()
+
+
 def model_folder(folder):
     if folder.parent == EXPERIMENTS / "la2021-lfcc-gmm":
         return EXPERIMENTS / "la-full-k-grid/results" / folder.name
@@ -71,7 +82,10 @@ def scan_rates(bona, spoof, c012):
 
 
 def model_config(model):
-    summary = json.loads((model / "summary.json").read_text())
+    summary = json.loads((model / "summary.json").read_text(encoding="utf-8"))
+    if summary.get("classifier", "gmm") != "gmm":
+        return {"classifier": summary["classifier"], "seed": summary["seed"],
+                "features": summary["features"], "normalization": summary["normalization"]}
     return {"k": summary["k"], "seed": summary["seed"], "features": summary.get("features", "lfcc-spafe"),
             "normalization": summary.get("normalization", "none")}
 
@@ -99,12 +113,12 @@ def write(folder, rows, keys):
         "eer_percent": eer * 100, "min_tDCF": costs[-1, -1], "eval_eer_threshold": threshold,
         "false_reject": int(sum(bona <= threshold)), "false_accept": int(sum(spoof > threshold)),
         "model_sha256": hashlib.sha256((model / "params.npz").read_bytes()).hexdigest(),
-        "model": model.relative_to(EXPERIMENTS).as_posix(), **model_config(model),
+        "model": relative(model), **model_config(model),
     }
-    (folder / "metrics.json").write_text(json.dumps(metrics, indent=2, default=float) + "\n")
+    (folder / "metrics.json").write_text(json.dumps(metrics, indent=2, default=float) + "\n", encoding="utf-8", newline="\n")
     wrong = (trials.score > threshold) != (trials.label == "bonafide")
     trials.loc[wrong, ["attack", "codec", "transmission", "label", "score"]].to_csv(
-        folder / "errors.csv.gz", lineterminator="\n")
+        folder / "errors.csv.gz", lineterminator="\n", compression={"method": "gzip", "mtime": 0})
     independent = scan_rates(bona.to_numpy(), spoof.to_numpy(), load_C012_dict(keys / "LA/LA-C012-eval.npy")["Pooled"]["Pooled"])
     dev, rule = dev_threshold(model)
     verification = {
@@ -116,13 +130,13 @@ def write(folder, rows, keys):
         "eval_FRR_percent_at_dev_threshold": 100 * np.mean(bona <= dev),
         "eval_FAR_percent_at_dev_threshold": 100 * np.mean(spoof > dev),
     }
-    (folder / "verification.json").write_text(json.dumps(verification, indent=2, default=float) + "\n")
+    (folder / "verification.json").write_text(json.dumps(verification, indent=2, default=float) + "\n", encoding="utf-8", newline="\n")
 
 
 def check_operating_points(folder, trials, metrics):
     model = model_folder(folder)
     threshold, rule = dev_threshold(model)
-    verified = json.loads((folder / "verification.json").read_text())
+    verified = json.loads((folder / "verification.json").read_text(encoding="utf-8"))
     close(threshold, verified["dev_threshold"])
     if rule != verified["dev_threshold_rule"]:
         raise ValueError(f"Unexpected Dev threshold rule for {folder}")
@@ -141,7 +155,7 @@ def check_operating_points(folder, trials, metrics):
     pd.testing.assert_frame_equal(trials.loc[wrong, columns], archived, check_exact=True)
     check_hash(model / "params.npz", metrics["model_sha256"])
     if "model" in metrics:
-        if metrics["model"] != model.relative_to(EXPERIMENTS).as_posix() or metrics != {**metrics, **model_config(model)}:
+        if metrics["model"] != relative(model) or metrics != {**metrics, **model_config(model)}:
             raise ValueError(f"Model metadata mismatch for {folder}")
 
 
@@ -159,7 +173,7 @@ def verify(keys, folders):
     rows = protocol(keys)
     directory = EXPERIMENTS / "la2021-lfcc-gmm"
     manifest_path = directory / "pcm-manifest.csv.gz"
-    audit = json.loads((directory / "pcm-audit.json").read_text())
+    audit = json.loads((directory / "pcm-audit.json").read_text(encoding="utf-8"))
     with gzip.open(manifest_path, "rb") as manifest:
         if hashlib.sha256(manifest.read()).hexdigest() != audit["manifest_sha256"]:
             raise ValueError("PCM verification manifest hash mismatch")
@@ -172,7 +186,7 @@ def verify(keys, folders):
         raise ValueError("PCM manifest does not cover the verified LA trial set")
     config = ConfigLA()
     for folder in folders:
-        name = folder.name if folder.parent == EXPERIMENTS / "la2021-lfcc-gmm" else folder.relative_to(EXPERIMENTS).as_posix()
+        name = folder.name if folder.parent == EXPERIMENTS / "la2021-lfcc-gmm" else relative(folder)
         path = keys / "LA/CM/LFCC-GMM/score.txt" if name == "official" else folder / "scores.txt.gz"
         scores = read_scores(path)
         if len(scores) != len(rows) or not rows.index.isin(scores.index).all():
@@ -181,7 +195,7 @@ def verify(keys, folders):
             raise ValueError(f"Unexpected trial order for {name}")
         trials = rows.loc[rows.subset == "eval"].copy()
         trials["score"] = scores
-        metrics = json.loads((folder / "metrics.json").read_text())
+        metrics = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
         bona = trials.score[trials.label == "bonafide"].to_numpy()
         spoof = trials.score[trials.label == "spoof"].to_numpy()
         eer, threshold = compute_eer(bona, spoof)

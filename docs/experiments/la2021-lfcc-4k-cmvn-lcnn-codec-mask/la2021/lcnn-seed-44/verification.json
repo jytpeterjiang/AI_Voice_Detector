@@ -1,0 +1,12 @@
+{
+  "verified_trial_scores": 181566,
+  "verified_eval_trials": 148176,
+  "independent_eer_percent": 8.89038026627936,
+  "independent_min_tDCF": 0.3561942579646411,
+  "dev_threshold_rule": "2019 Dev threshold minimizing absolute FRR-FAR difference using the official EER convention",
+  "dev_threshold": 2.3189642429351807,
+  "eval_false_reject_at_dev_threshold": 362,
+  "eval_false_accept_at_dev_threshold": 20277,
+  "eval_FRR_percent_at_dev_threshold": 2.443304535637149,
+  "eval_FAR_percent_at_dev_threshold": 15.204709058188362
+}
