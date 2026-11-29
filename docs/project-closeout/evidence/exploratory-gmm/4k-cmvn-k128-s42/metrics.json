@@ -1,0 +1,184 @@
+{
+  "name": "4k-cmvn-k128-s42",
+  "transform": "cmvn",
+  "feature_set": "lfcc60-4k",
+  "train_set": "orig",
+  "k": 128,
+  "seed": 42,
+  "la2021": {
+    "progress": {
+      "trials": 16464,
+      "bonafide": 1676,
+      "spoof": 14788,
+      "eer_percent": 11.813737578621122,
+      "codec_eer_percent": {
+        "none": 9.625932689312972,
+        "alaw": 12.083688288507567,
+        "pstn": 14.839613827468078,
+        "g722": 11.031396482435879,
+        "ulaw": null,
+        "gsm": null,
+        "opus": null
+      },
+      "codecs_present": [
+        "none",
+        "alaw",
+        "pstn",
+        "g722"
+      ],
+      "mean_codec_eer_percent": 11.895157821931125,
+      "no_codec_eer_percent": 9.625932689312972,
+      "min_tDCF": 0.375655928983156,
+      "official_pooled_eer_percent": 11.813737578621122,
+      "official_codec_min_tDCF": {
+        "none": 0.24846101244951385,
+        "alaw": 0.3726817943255108,
+        "pstn": 0.5104350397013313,
+        "g722": 0.2929835996525619,
+        "ulaw": null,
+        "gsm": null,
+        "opus": null
+      }
+    },
+    "eval": {
+      "trials": 148176,
+      "bonafide": 14816,
+      "spoof": 133360,
+      "eer_percent": 12.061686339837864,
+      "codec_eer_percent": {
+        "none": 10.467541880686444,
+        "alaw": 12.421046120794866,
+        "pstn": 15.119811839854474,
+        "g722": 11.040693888689972,
+        "ulaw": 11.798998619881473,
+        "gsm": 12.691182194577783,
+        "opus": 10.869055117781773
+      },
+      "codecs_present": [
+        "none",
+        "alaw",
+        "pstn",
+        "g722",
+        "ulaw",
+        "gsm",
+        "opus"
+      ],
+      "mean_codec_eer_percent": 12.058332808895255,
+      "no_codec_eer_percent": 10.467541880686444,
+      "min_tDCF": 0.4019859975026384,
+      "official_pooled_eer_percent": 12.061686339837864,
+      "official_codec_min_tDCF": {
+        "none": 0.2967936174950443,
+        "alaw": 0.41878815321799623,
+        "pstn": 0.49195166468164264,
+        "g722": 0.30411987399783125,
+        "ulaw": 0.4007643604448083,
+        "gsm": 0.44981050833167197,
+        "opus": 0.2934879981643646
+      }
+    }
+  },
+  "dev2019_eer_percent": 11.97270744018399,
+  "dev2019_trials": 24844,
+  "dev2019_codec": {
+    "trials": 49688,
+    "channels": [
+      "none",
+      "alaw",
+      "ulaw",
+      "g722",
+      "opus"
+    ],
+    "channel_trials": {
+      "none": 24844,
+      "alaw": 6211,
+      "ulaw": 6211,
+      "g722": 6211,
+      "opus": 6211
+    },
+    "pooled_eer_percent": 12.240138251210064,
+    "pooled_codec_only_eer_percent": 12.525509499982817,
+    "channel_eer_percent": {
+      "none": 11.97270744018399,
+      "alaw": 12.222197813463383,
+      "ulaw": 12.107824002334228,
+      "g722": 12.09885378346089,
+      "opus": 13.6552219629261
+    },
+    "mean_channel_eer_percent": 12.411361000473718,
+    "plan": "dev-one"
+  },
+  "em_rounds": {
+    "bonafide": 38,
+    "spoof": 40
+  },
+  "init_warnings": {
+    "bonafide": [
+      "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+      "divide by zero encountered in matmul",
+      "invalid value encountered in matmul",
+      "overflow encountered in matmul"
+    ],
+    "spoof": [
+      "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+      "divide by zero encountered in matmul",
+      "invalid value encountered in matmul",
+      "overflow encountered in matmul"
+    ]
+  },
+  "init_warning_flags": {
+    "bonafide": {
+      "did_not_converge": true,
+      "divide_by_zero": true
+    },
+    "spoof": {
+      "did_not_converge": true,
+      "divide_by_zero": true
+    }
+  },
+  "training_details": {
+    "bonafide": {
+      "em_rounds": 38,
+      "final_delta": 0.0009848576391391362,
+      "mean_frame_ll": -75.49001765668497,
+      "init_iterations": 10,
+      "init_converged": false,
+      "init_warnings": [
+        "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+        "divide by zero encountered in matmul",
+        "invalid value encountered in matmul",
+        "overflow encountered in matmul"
+      ],
+      "init_seconds": 2.026338624767959,
+      "em_seconds": 8.242788957431912,
+      "utterances": 2580,
+      "frames_in": 579009,
+      "frames_used": 579009
+    },
+    "spoof": {
+      "em_rounds": 40,
+      "final_delta": 0.0009780898309514896,
+      "mean_frame_ll": -74.24199980690125,
+      "init_iterations": 10,
+      "init_converged": false,
+      "init_warnings": [
+        "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+        "divide by zero encountered in matmul",
+        "invalid value encountered in matmul",
+        "overflow encountered in matmul"
+      ],
+      "init_seconds": 25.83883637562394,
+      "em_seconds": 77.62904650066048,
+      "utterances": 22800,
+      "frames_in": 5179422,
+      "frames_used": 5179422
+    }
+  },
+  "seconds": {
+    "training": 120.81513366568834,
+    "scoring": 79.37796287517995,
+    "metrics": 1.8701410414651036,
+    "total": 202.20400516595691
+  },
+  "params_sha256": "4a71083551d0e2c9a8e326315863a09c0ab86f645542ea11935d34554c4f4817"
+}

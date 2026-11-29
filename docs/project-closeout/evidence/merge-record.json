@@ -1,0 +1,44 @@
+[
+  {
+    "headRefOid": "6858924d15252cf481c03a2bd8a8cd52e5225a86",
+    "mergeCommit": {
+      "oid": "d625a09a8e0af7d013605b65220150088f78faf6"
+    },
+    "mergedAt": "2026-11-29T17:40:16Z",
+    "number": 16,
+    "state": "MERGED",
+    "title": "深度学习LFCC-LCNN基线规划和搭建",
+    "url": "https://github.com/jytpeterjiang/AI_Voice_Detector/pull/16"
+  },
+  {
+    "headRefOid": "dac6aff6ca7594f4952b1cd5c3caef294e24977a",
+    "mergeCommit": null,
+    "mergedAt": null,
+    "number": 17,
+    "state": "OPEN",
+    "title": "跑了一些深度学习的实验",
+    "url": "https://github.com/jytpeterjiang/AI_Voice_Detector/pull/17"
+  },
+  {
+    "headRefOid": "4abf5aa3ca1910f033f49145badce79b74eaef77",
+    "mergeCommit": {
+      "oid": "a03f7b5564caafe0647c0a9da90aaca6ca33458a"
+    },
+    "mergedAt": "2026-11-29T17:40:22Z",
+    "number": 19,
+    "state": "MERGED",
+    "title": "补充 LFCC 频带修正与逐句 CMVN 的独立消融实验",
+    "url": "https://github.com/jytpeterjiang/AI_Voice_Detector/pull/19"
+  },
+  {
+    "headRefOid": "e8c05b5ed0235200d8c112c31b34cc04427ce64f",
+    "mergeCommit": {
+      "oid": "10455f702953baba41cd667595867c1a5e27a96f"
+    },
+    "mergedAt": "2026-11-29T17:40:29Z",
+    "number": 20,
+    "state": "MERGED",
+    "title": "归档 LFCC-GMM 优化前端下选 K 的记录",
+    "url": "https://github.com/jytpeterjiang/AI_Voice_Detector/pull/20"
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "system": "LFCC-GMM",
+    "trials": 148176,
+    "eer_percent": 19.296673467682275,
+    "min_tDCF": 0.5757874729436709,
+    "official_score_sha256": "8e1f200d75727b464a9799f9357692fabc858ea763eddce3ee59d6bb2a55a720",
+    "source": "official LA keys: LA/CM/LFCC-GMM/score.txt"
+  },
+  {
+    "system": "CQCC-GMM",
+    "trials": 148176,
+    "eer_percent": 15.61806348233593,
+    "min_tDCF": 0.4974181453134904,
+    "official_score_sha256": "454d3afdea57e94823f7d4d33498344ba23eaf3b59e29cd88d38ecaa6d8b5ecf",
+    "source": "official LA keys: LA/CM/CQCC-GMM/score.txt"
+  },
+  {
+    "system": "LFCC-LCNN",
+    "trials": 148176,
+    "eer_percent": 9.26007859983079,
+    "min_tDCF": 0.3445099986748892,
+    "official_score_sha256": "85d2d59377236e1b47ecd9f774a92c7b9483207a91933eeb776862d51349d72e",
+    "source": "official LA keys: LA/CM/LFCC-LCNN/score.txt"
+  },
+  {
+    "system": "RawNet2",
+    "trials": 148176,
+    "eer_percent": 9.501919810422365,
+    "min_tDCF": 0.42574520863666515,
+    "official_score_sha256": "73605c18512359b9c5f410f5a45902054c04747711a6e79c03ec746c24964a98",
+    "source": "official LA keys: LA/CM/RawNet2/score.txt"
+  }
+]

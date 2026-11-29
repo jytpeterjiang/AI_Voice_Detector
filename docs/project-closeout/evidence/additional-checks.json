@@ -1,0 +1,54 @@
+{
+  "first_real_run": {
+    "trials": 60,
+    "eer_percent": 6.666666666666667
+  },
+  "scores-cap10.txt": {
+    "trials": 1200,
+    "eer_percent": 11.666666666666666
+  },
+  "scores-converged.txt": {
+    "trials": 1200,
+    "eer_percent": 12.166666666666668
+  },
+  "complexity_k2": {
+    "trials": 1200,
+    "eer_percent": 12.5
+  },
+  "complexity_k4": {
+    "trials": 1200,
+    "eer_percent": 8.666666666666668
+  },
+  "complexity_k8": {
+    "trials": 1200,
+    "eer_percent": 1.6666666666666667
+  },
+  "complexity_k16": {
+    "trials": 1200,
+    "eer_percent": 0.33333333333333337
+  },
+  "la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-42": {
+    "trials": 24844,
+    "eer_percent": 4.395505821770623
+  },
+  "la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-44": {
+    "trials": 24844,
+    "eer_percent": 3.3762418190758954
+  },
+  "la2021-lfcc-4k-cmvn-lcnn/results/lcnn-seed-45": {
+    "trials": 24844,
+    "eer_percent": 3.8073826450344983
+  },
+  "la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-42": {
+    "trials": 24844,
+    "eer_percent": 3.5707878415090475
+  },
+  "la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-44": {
+    "trials": 24844,
+    "eer_percent": 2.748312415965807
+  },
+  "la2021-lfcc-4k-cmvn-lcnn-codec-mask/results/lcnn-seed-45": {
+    "trials": 24844,
+    "eer_percent": 1.850709647111308
+  }
+}

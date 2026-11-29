@@ -1,0 +1,15 @@
+Verified k-128, 181566 scores, EER 30.15665%, min t-DCF 0.804005
+Verified k-256, 181566 scores, EER 28.98232%, min t-DCF 0.830077
+Verified k-512, 181566 scores, EER 33.51768%, min t-DCF 0.887508
+Verified official, 181566 scores, EER 19.29667%, min t-DCF 0.575787
+Verified la2021-lfcc-4k-cmvn/la2021/k-512, 181566 scores, EER 10.76662%, min t-DCF 0.391840
+Verified la2021-lfcc-4k-cmvn/la2021/k-512-seed-43, 181566 scores, EER 10.50228%, min t-DCF 0.392459
+Verified la2021-lfcc-4k-cmvn/la2021/k-512-seed-44, 181566 scores, EER 10.64926%, min t-DCF 0.392641
+Verified la2021-lfcc-ablation/cmvn-only/la2021/k-512, 181566 scores, EER 16.80627%, min t-DCF 0.511161
+Verified la2021-lfcc-ablation/frequency-only/la2021/k-512, 181566 scores, EER 20.94344%, min t-DCF 0.608653
+Verified la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-42, 181566 scores, EER 12.93194%, min t-DCF 0.464285
+Verified la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-44, 181566 scores, EER 13.99829%, min t-DCF 0.493815
+Verified la2021-lfcc-4k-cmvn-lcnn/la2021/lcnn-seed-45, 181566 scores, EER 13.35188%, min t-DCF 0.467491
+Verified la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-42, 181566 scores, EER 9.64552%, min t-DCF 0.396751
+Verified la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-44, 181566 scores, EER 8.89038%, min t-DCF 0.356194
+Verified la2021-lfcc-4k-cmvn-lcnn-codec-mask/la2021/lcnn-seed-45, 181566 scores, EER 10.31331%, min t-DCF 0.391414
