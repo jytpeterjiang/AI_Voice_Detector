@@ -1,0 +1,140 @@
+{
+  "name": "raw-k128-s42",
+  "transform": "raw",
+  "k": 128,
+  "seed": 42,
+  "la2021": {
+    "progress": {
+      "trials": 16464,
+      "bonafide": 1676,
+      "spoof": 14788,
+      "eer_percent": 34.721437687656184,
+      "codec_eer_percent": {
+        "none": 4.432320629503728,
+        "alaw": 24.733656849620704,
+        "pstn": 33.48928399535687,
+        "g722": 10.73761492806147,
+        "ulaw": null,
+        "gsm": null,
+        "opus": null
+      },
+      "codecs_present": [
+        "none",
+        "alaw",
+        "pstn",
+        "g722"
+      ],
+      "mean_codec_eer_percent": 18.348219100635696,
+      "no_codec_eer_percent": 4.432320629503728,
+      "min_tDCF": 0.7862052200106684,
+      "official_pooled_eer_percent": 34.721437687656184,
+      "official_codec_min_tDCF": {
+        "none": 0.16696748414820012,
+        "alaw": 0.7119205124859632,
+        "pstn": 0.8607881691655825,
+        "g722": 0.35002907177067977,
+        "ulaw": null,
+        "gsm": null,
+        "opus": null
+      }
+    },
+    "eval": {
+      "trials": 148176,
+      "bonafide": 14816,
+      "spoof": 133360,
+      "eer_percent": 30.156653064635453,
+      "codec_eer_percent": {
+        "none": 4.729690204613242,
+        "alaw": 24.583671285932592,
+        "pstn": 34.84005843418116,
+        "g722": 10.383985673737053,
+        "ulaw": 21.561082999962455,
+        "gsm": 23.088178054222197,
+        "opus": 24.065331493175297
+      },
+      "codecs_present": [
+        "none",
+        "alaw",
+        "pstn",
+        "g722",
+        "ulaw",
+        "gsm",
+        "opus"
+      ],
+      "mean_codec_eer_percent": 20.46457116368914,
+      "no_codec_eer_percent": 4.729690204613242,
+      "min_tDCF": 0.8040052476735453,
+      "official_pooled_eer_percent": 30.156653064635453,
+      "official_codec_min_tDCF": {
+        "none": 0.17810418546657875,
+        "alaw": 0.7272997001798097,
+        "pstn": 0.8777227539103015,
+        "g722": 0.35750120498529897,
+        "ulaw": 0.6720164195934907,
+        "gsm": 0.69014685119937,
+        "opus": 0.6480984895198951
+      }
+    }
+  },
+  "dev2019_eer_percent": 0.0,
+  "dev2019_trials": 24844,
+  "em_rounds": {
+    "bonafide": 54,
+    "spoof": 73
+  },
+  "training_details": {
+    "bonafide": {
+      "em_rounds": 54,
+      "final_delta": 0.0009942997241410012,
+      "mean_frame_ll": -77.96144731795633,
+      "init_iterations": 10,
+      "init_converged": false,
+      "init_warnings": [
+        "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+        "divide by zero encountered in matmul",
+        "invalid value encountered in matmul",
+        "overflow encountered in matmul"
+      ],
+      "init_seconds": 2.1305639585480094,
+      "em_seconds": 12.218236541375518
+    },
+    "spoof": {
+      "em_rounds": 73,
+      "final_delta": 0.000996640623114331,
+      "mean_frame_ll": -77.20220010880638,
+      "init_iterations": 10,
+      "init_converged": false,
+      "init_warnings": [
+        "Best performing initialization did not converge. Try different init parameters, or increase max_iter, tol, or check for degenerate data.",
+        "divide by zero encountered in matmul",
+        "invalid value encountered in matmul",
+        "overflow encountered in matmul"
+      ],
+      "init_seconds": 25.959659665822983,
+      "em_seconds": 147.55255366675556
+    }
+  },
+  "seconds": {
+    "training": 192.62669629231095,
+    "scoring": 41.65453195851296,
+    "metrics": 2.1476522088050842,
+    "total": 236.5671107498929
+  },
+  "params_sha256": "5210b0c4313554c43aaafa0da0eebb18cd8fb9bacf3a1a8bfdb3d7804e793853",
+  "archived_comparison": {
+    "archived_params": "docs/experiments/la-full-k-grid/results/k-128/params.npz",
+    "param_max_abs_diff": {
+      "bonafide_weights": 0.0,
+      "bonafide_means": 0.0,
+      "bonafide_variances": 0.0,
+      "spoof_weights": 0.0,
+      "spoof_means": 0.0,
+      "spoof_variances": 0.0
+    },
+    "param_max_abs_diff_overall": 0.0,
+    "archived_eval_eer_percent": 30.156653064635453,
+    "archived_eval_min_tDCF": 0.8040052476735453,
+    "eval_eer_diff_points": 0.0,
+    "eval_min_tDCF_diff": 0.0
+  }
+}

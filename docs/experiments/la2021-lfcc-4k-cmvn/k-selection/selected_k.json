@@ -1,0 +1,29 @@
+{
+  "rule": "lowest progress EER; ties within 0.05 pp -> lower dev2019_codec pooled EER; still tied -> smaller K",
+  "rows": [
+    {
+      "k": 64,
+      "progress": 13.005473379370358,
+      "dev2019_codec": 13.105783735204774
+    },
+    {
+      "k": 128,
+      "progress": 11.813737578621122,
+      "dev2019_codec": 12.240138251210064
+    },
+    {
+      "k": 256,
+      "progress": 11.335014586425295,
+      "dev2019_codec": 11.950561772278673
+    },
+    {
+      "k": 512,
+      "progress": 11.023556156930441,
+      "dev2019_codec": 10.51781750209399
+    }
+  ],
+  "candidates_within_0p05": [
+    512
+  ],
+  "selected_k": 512
+}

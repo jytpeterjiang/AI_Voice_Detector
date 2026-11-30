@@ -1,6 +1,6 @@
 # 真实 0–4 kHz LFCC 与逐句归一化上的 LCNN：使用说明
 
-本目录用于和 [LFCC-GMM 的同配置结果](../la2021-lfcc-4k-cmvn/README.md)并排比较。两者只有分类器不同：输入同为 `lfcc-4k` 60 维 LFCC，逐句做均值方差归一化（`cmvn`），训练集同为完整 2019 LA Train。2021 LA 的指标也由同一个 `la2021_verify.py` 计算。目录里已有种子 42、44、45 的完整训练和 2021 LA 评测结果（2021 eval 合并 EER 为 12.93%、14.00%、13.35%，min t-DCF 为 0.4643、0.4938、0.4675，数字取自各自的 `metrics.json`），结果见下面的「结果」一节。
+本目录用于和 [LFCC-GMM 的同配置结果](../la2021-lfcc-4k-cmvn/README.md)并排比较。两者采用同一前端设计，但缓存精度、训练目标与帧使用方式不同：输入同为 `lfcc-4k` 60 维 LFCC，逐句做均值方差归一化（`cmvn`），训练集同为完整 2019 LA Train。2021 LA 的指标也由同一个 `la2021_verify.py` 计算。目录里已有种子 42、44、45 的完整训练和 2021 LA 评测结果（2021 eval 合并 EER 为 12.93%、14.00%、13.35%，min t-DCF 为 0.4643、0.4938、0.4675，数字取自各自的 `metrics.json`），结果表见下面的「结果」一节，核验结论见[关键节点实验报告](../../PROJECT_EXPERIMENT_REPORT.md)。
 
 ## 结果
 
@@ -30,7 +30,7 @@
 
 对照（三个种子的 2021 eval 平均 EER / min t-DCF）：
 
-- 本项目 LFCC-GMM 同配置：10.64% / 0.3923，见 [la2021-lfcc-4k-cmvn](../la2021-lfcc-4k-cmvn/README.md)。
+- 本项目 LFCC-GMM 同一前端设计：10.64% / 0.3923，见 [la2021-lfcc-4k-cmvn](../la2021-lfcc-4k-cmvn/README.md)。
 - 同一个 LCNN 加编解码副本替换和遮挡：9.62% / 0.3815，见 [la2021-lfcc-4k-cmvn-lcnn-codec-mask](../la2021-lfcc-4k-cmvn-lcnn-codec-mask/README.md)。
 - 官方 LFCC-LCNN 基线：9.26% / 0.3445（arXiv:2109.00537 表 6，单次运行，本仓库没有重算）。
 

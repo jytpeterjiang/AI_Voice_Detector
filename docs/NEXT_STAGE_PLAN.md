@@ -1,6 +1,6 @@
 # LFCC-GMM 之后的规划
 
-LFCC-GMM 路线已经收尾（状态见 [LA_SMALL_RUN_PLAN.md](LA_SMALL_RUN_PLAN.md)）。本文规划之后到课程提交为止的工作。更新于 2026-11-21。
+LFCC-GMM 路线已经收尾（状态见 [LA_SMALL_RUN_PLAN.md](LA_SMALL_RUN_PLAN.md)）。本文保留 2026-11-21 制定的历史规划。2026-11-30 更新：LCNN 基线、编解码加遮挡增强、单项消融与 K 选择记录已完成归档，当前结果与剩余交付边界见 [关键节点实验报告](PROJECT_EXPERIMENT_REPORT.md)。下文原时间安排不再代表当前完成状态。
 
 ## 截止日期
 

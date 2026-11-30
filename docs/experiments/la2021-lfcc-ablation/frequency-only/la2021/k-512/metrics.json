@@ -1,0 +1,16 @@
+{
+  "trials": 148176,
+  "bonafide": 14816,
+  "spoof": 133360,
+  "eer_percent": 20.943442925885662,
+  "min_tDCF": 0.6086534178308913,
+  "eval_eer_threshold": 1.152344654427779,
+  "false_reject": 3103,
+  "false_accept": 27930,
+  "model_sha256": "06dffc6a92763792b8a65daaee3423e37e7e61033fb4c4773d65b3dba1fa2059",
+  "model": "la2021-lfcc-ablation/frequency-only/results/k-512",
+  "k": 512,
+  "seed": 42,
+  "features": "lfcc-4k",
+  "normalization": "none"
+}
