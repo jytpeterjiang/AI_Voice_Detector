@@ -1,8 +1,6 @@
 # LFCC-GMM 与 LFCC-LCNN 的训练节点和数据
 
-本页按时间顺序汇总 LFCC-GMM 和 LFCC-LCNN 两条线每次训练的关键节点和数据。没有特别说明时，2021 的数字指 2021 LA eval（148,176 条）的合并 EER 和 min t-DCF。所有数字均取自各实验目录的说明和结果文件，本页不产生新结果。
-
-消融目录 `experiments/la2021-lfcc-ablation/` 和选 K 目录 `experiments/la2021-lfcc-4k-cmvn/k-selection/` 分别在分支 `exp/la2021-lfcc-ablation` 和 `exp/la2021-lfcc-k-selection` 上，合并前这两处的链接在本分支打不开。
+本页按时间顺序汇总 LFCC-GMM 和 LFCC-LCNN 两条线每次训练的关键节点和数据。没有特别说明时，2021 的数字指 2021 LA eval（148,176 条）的合并 EER 和 min t-DCF。所有数字均取自各实验目录的说明和结果文件，本页不产生新结果。更完整的核验记录、完整精度数据和证据文件见 [PROJECT_EXPERIMENT_REPORT.md](PROJECT_EXPERIMENT_REPORT.md)，本页是按训练节点排列的精简版。
 
 # 一、LFCC-GMM
 
@@ -119,7 +117,7 @@ K=128 按信道条件的 EER（%）：
 
 ## 共同设置
 
-- 输入：与 GMM 最终配置相同，`lfcc-4k` 60 维加逐句 CMVN。
+- 输入：前端设计与 GMM 最终配置相同（`lfcc-4k` 60 维加逐句 CMVN），但缓存精度、训练目标与帧使用方式不同。
 - 定长：训练时每条取 400 帧（6.0 秒），长的随机裁剪，短的循环补足；打分不裁剪。
 - 网络：9 个卷积层加 MFM、4 次最大池化、两层 BLSTM、时间平均、一个线性输出，共 269,729 个参数。
 - 训练：加权 BCE（真人权重约 8.84），Adam，学习率 3e-4、每 10 轮减半，batch 64，最多 50 轮，早停耐心 10。
@@ -136,7 +134,7 @@ K=128 按信道条件的 EER（%）：
 
 训练曲线：训练损失从第 1 轮的 0.44–0.51 降到选中轮的 0.0003–0.0007；progress EER 从第 1 轮的 13.7–16.5% 降到选中轮的 12.0–12.7%，之后回升到 13.3–13.7%（早停轮），触发早停。
 
-结论：同样的输入下，LCNN 基线比 GMM（10.64%）差。训练损失接近 0，说明模型对 2019 的干净数据过拟合。
+结论：同一前端设计下，LCNN 基线比 GMM（10.64%）差。训练损失接近 0，说明模型对 2019 的干净数据过拟合。
 
 来源：[experiments/la2021-lfcc-4k-cmvn-lcnn/](experiments/la2021-lfcc-4k-cmvn-lcnn/README.md)（`results/lcnn-seed-*/summary.json`、`history.csv`，`la2021/lcnn-seed-*/metrics.json`）
 
@@ -148,11 +146,12 @@ K=128 按信道条件的 EER（%）：
 |---|---:|---:|
 | 基线 | 13.54 | 15.34 |
 | 只换编解码副本 | 13.49 | 未给出 |
+| 只加遮挡 | 11.16 | 14.39 |
 | 两项都加 | 9.82 | 11.06 |
 
-只加遮挡的两次是 11.16% 和 14.39%，说明里没有写明各对应哪个种子。结论是两种增强单独使用都不可靠，合用才稳定改善。
+结论是两种增强单独使用都不可靠，合用才稳定改善。
 
-来源：[experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/](experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/README.md)（“目的”一节）
+来源：[experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/](experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/README.md)（“目的”一节）、[LCNN 探索记录](project-closeout/evidence/exploratory-lcnn-selection.md)（逐实验的种子对应）
 
 ## 3. 最终配方：编解码副本替换加遮挡
 
@@ -217,5 +216,5 @@ A18 几乎没有改善，A17 和 A19 仍在 15% 以上，是剩余误差的主�
 # 四、数据来源上的说明
 
 - 旧特征上 2021 的结果目录 `experiments/la2021-lfcc-gmm/` 没有说明文件，K=256 的 28.98% / 0.8301 只在它的 `k-256/metrics.json` 里。
-- 选 K 一节和 LCNN 探索阶段的数字来自仓库外的探索代码，脚本不在仓库。选 K 的记录已归档，LCNN 探索阶段只有说明里的那几个数字。
+- 选 K 一节、第一次 GMM 前端筛选和 LCNN 探索阶段的数字来自仓库外的探索代码，生成这些数字的脚本不在仓库。已归档的记录：选 K 见 [k-selection](experiments/la2021-lfcc-4k-cmvn/k-selection/README.md)（含 `k-selection.csv` 和 `selected_k.json`）；K=128、种子 42 的 GMM 前端筛选共 15 次运行，汇总表见 [exploratory-gmm-screening.md](project-closeout/evidence/exploratory-gmm-screening.md)，其中 9 次（raw、cms、cmvn、vadcmvn、sw3s、aug-cmvn、4k-cmvn、4k-aug-cmvn、tel-aug-cmvn）的 `metrics.json` 和 `config.json` 在 [exploratory-gmm/](project-closeout/evidence/exploratory-gmm/)，另 6 次只有汇总表里的数字；LCNN 探索阶段的逐实验汇总（选中轮、progress 与 Dev EER、第 11–20 轮窗口均值、配方对比）见 [exploratory-lcnn-selection.md](project-closeout/evidence/exploratory-lcnn-selection.md)，只有汇总表，没有逐轮曲线，也没有对应的训练和汇总脚本。
 - 各节点用的 Dev 规模不同（60 / 1,200 / 24,844 条），不同节点之间的 Dev EER 不能直接比较。
