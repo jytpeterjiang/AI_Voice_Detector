@@ -229,3 +229,11 @@ LA-keys-full
 *.tar
 
 .vscode
+
+# project run artifacts
+.DS_Store
+checkpoints/
+*.pt
+*.dylib
+la2021_flac_recover
+la2021_flac_recover.exe
