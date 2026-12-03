@@ -124,4 +124,4 @@ python -m pytest tests -q
 
 ## 第三方材料
 
-`ASVspoof_2021/` 下的 “ASVspoof 2021 Baseline CM & Evaluation Package” 来自组织方（[github.com/asvspoof-challenge/2021](https://github.com/asvspoof-challenge/2021)），本项目对其中部分文件做过修改，修改说明见 [ASVspoof_2021/GMM_VALIDATION.md](ASVspoof_2021/GMM_VALIDATION.md)：主要是让 LFCC/CQCC-GMM 兼容新版 NumPy、SciPy、spafe，评分遇错时中止而不是写零分，并补充了回归测试。其中 LFCC-LCNN 和 RawNet2 基线子目录保留了原有的 LICENSE 文件。同目录还有一份论文 PDF 和一个第三方笔记本，均不是本项目的成果。
+`ASVspoof_2021/` 下的 “ASVspoof 2021 Baseline CM & Evaluation Package” 来自组织方（[github.com/asvspoof-challenge/2021](https://github.com/asvspoof-challenge/2021)），本项目对其中部分文件做过修改，修改说明见 [ASVspoof_2021/GMM_VALIDATION.md](ASVspoof_2021/GMM_VALIDATION.md)：主要是让 LFCC/CQCC-GMM 兼容新版 NumPy、SciPy、spafe，评分遇错时中止而不是写零分，并补充了回归测试。其中 LFCC-LCNN 和 RawNet2 基线子目录保留了原有的 LICENSE 文件。
