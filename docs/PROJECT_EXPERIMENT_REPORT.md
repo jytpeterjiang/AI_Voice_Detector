@@ -8,7 +8,7 @@
 
 ## 1 审阅范围与数据口径
 
-审阅覆盖原仓库主分支、全部开放 PR #16/#17/#19/#20 及相关历史提交；项目目标、文献与数据说明；GMM/LCNN 训练、特征、评分、验证、跨平台和增强代码；归档模型、协议、分数、日志；本地探索目录及历史运行。仓库中的官方 LA/PA/DF 基线包与 Conformer 教学笔记本属于参考实现，不能直接把其附带输出当作本项目实测结果。独立 PR #17 的 LCNN 和 WavLM 源码也已审阅，但缺少评分数据，证据等级不同。
+审阅覆盖原仓库主分支、当时开放的 PR #16/#17/#19/#20 及相关历史提交；项目目标、文献与数据说明；GMM/LCNN 训练、特征、评分、验证、跨平台和增强代码；归档模型、协议、分数、日志；本地探索目录及历史运行。审阅时仓库中的官方 LA/PA/DF 基线包与 Conformer 教学笔记本属于参考实现，不能直接把其附带输出当作本项目实测结果；该笔记本后来已从仓库移除。独立 PR #17 的 LCNN 和 WavLM 源码也已审阅，但缺少评分数据，证据等级不同。
 
 | 集合 | 试验数 | 用途与边界 |
 |---|---:|---|
@@ -239,7 +239,7 @@ WavLM 报告值：
 
 来源：[消融原文](https://github.com/zhaozefeng67-blip/AI_Voice_Detector/blob/dac6aff6ca7594f4952b1cd5c3caef294e24977a/docs/experiments/deeplearning_experiments/WavLM-base/stage2-ablation.md)。其报告的最优系统为冻结 `microsoft/wavlm-base-plus` 第 6 层、有效帧 mean 池化和 MLP；Train 原始加两份增强共 76,140 条，2019 Dev 选中第 8 轮、EER 0.43%。这些都是原文声明，尚未获得原模型和日志核实。
 
-本次发现以下实质性限制，因此暂不把 PR #17 合入已核验主线：
+本次发现以下实质性限制，因此没有把 PR #17 合入已核验主线：
 
 1. **缺失实验原件。** 未提交 `ckpt.pt`、逐条 `scores_21LA.txt`、覆盖率 JSON、原始官方评测日志、metrics JSON 与训练记录；`stage2-v1.md` 也被引用但未提交。源码不能证明这些数值已在该实现上产生。
 2. **WavLM 最优配置用 eval 对照挑选。** 消融文档明确比较 2021 指标并据此选择最优系统。即便训练不使用 2021 音频标签，也不能称该最优值为完全未参与模型选择的独立零样本盲测。
@@ -266,7 +266,7 @@ WavLM 报告值：
 | [#16 LCNN 基线与增强](https://github.com/jytpeterjiang/AI_Voice_Detector/pull/16) | `6858924` | 已合并；数据复算和现有测试通过 |
 | [#19 频带与 CMVN 单项消融](https://github.com/jytpeterjiang/AI_Voice_Detector/pull/19) | `4abf5aa` | 已合并；完整 Dev/eval 复算通过 |
 | [#20 K 选择记录](https://github.com/jytpeterjiang/AI_Voice_Detector/pull/20) | `e8c05b5` | 已合并；规则、选择网格和探索口径已核对 |
-| [#17 独立深度学习归档](https://github.com/jytpeterjiang/AI_Voice_Detector/pull/17) | `dac6aff` | 保留开放，等待原始产物及上述问题解决 |
+| [#17 独立深度学习归档](https://github.com/jytpeterjiang/AI_Voice_Detector/pull/17) | `dac6aff` | 已关闭，未合并；原始产物未补交 |
 
 最终 GitHub 合并时间和 merge commit 见 [merge-record.json](project-closeout/evidence/merge-record.json)。原有工作副本没有切分支、覆盖或删除；本次审阅在独立目录执行。未删除历史分支，也未合并已关闭的重复 PR。
 

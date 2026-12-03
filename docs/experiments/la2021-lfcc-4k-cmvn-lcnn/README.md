@@ -1,6 +1,47 @@
 # 真实 0–4 kHz LFCC 与逐句归一化上的 LCNN：使用说明
 
-本目录用于和 [LFCC-GMM 的同配置结果](../la2021-lfcc-4k-cmvn/README.md)并排比较。两者采用同一前端设计，但缓存精度、训练目标与帧使用方式不同：输入同为 `lfcc-4k` 60 维 LFCC，逐句做均值方差归一化（`cmvn`），训练集同为完整 2019 LA Train。2021 LA 的指标也由同一个 `la2021_verify.py` 计算。目录里已有种子 42、44、45 的完整训练和 2021 LA 评测结果（2021 eval 合并 EER 为 12.93%、14.00%、13.35%，min t-DCF 为 0.4643、0.4938、0.4675，数字取自各自的 `metrics.json`），完整结果表与核验结论见[关键节点实验报告](../../PROJECT_EXPERIMENT_REPORT.md)。
+本目录用于和 [LFCC-GMM 的同配置结果](../la2021-lfcc-4k-cmvn/README.md)并排比较。两者采用同一前端设计，但缓存精度、训练目标与帧使用方式不同：输入同为 `lfcc-4k` 60 维 LFCC，逐句做均值方差归一化（`cmvn`），训练集同为完整 2019 LA Train。2021 LA 的指标也由同一个 `la2021_verify.py` 计算。目录里已有种子 42、44、45 的完整训练和 2021 LA 评测结果（2021 eval 合并 EER 为 12.93%、14.00%、13.35%，min t-DCF 为 0.4643、0.4938、0.4675，数字取自各自的 `metrics.json`），结果表见下面的「结果」一节，核验结论见[关键节点实验报告](../../PROJECT_EXPERIMENT_REPORT.md)。
+
+## 结果
+
+三个种子（42、44、45）都已跑完，用下面「配置」一节的全部默认参数。种子 42 在 Mac（MPS）上训练，种子 44、45 在 Windows（CUDA）上训练，设备和系统取自各自的 `summary.json`（种子 42 是在记录系统和代码版本之前跑的，没有 `os` 字段）。
+
+| 种子 | 运行设备 | 训练轮数 | 选中轮 | progress EER % | 2019 Dev EER % | 2021 eval EER % | min t-DCF | 指标文件 |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| 42 | MPS（未记录系统） | 27 | 17 | 11.99 | 4.40 | 12.93 | 0.4643 | [`metrics.json`](la2021/lcnn-seed-42/metrics.json) |
+| 44 | CUDA，Windows | 23 | 13 | 12.66 | 3.38 | 14.00 | 0.4938 | [`metrics.json`](la2021/lcnn-seed-44/metrics.json) |
+| 45 | CUDA，Windows | 27 | 17 | 12.71 | 3.81 | 13.35 | 0.4675 | [`metrics.json`](la2021/lcnn-seed-45/metrics.json) |
+| 平均 | | | | | | 13.43 | 0.4752 | |
+
+三个种子都由连续 10 轮 progress EER 没有改善而早停（`stopped_by` 为 `patience`）。progress EER 是选中轮在 2021 progress 子集上的值，2021 eval 为 eval 子集的合并结果，每个种子只评一次。
+
+下表是 2021 eval 上按信道条件（所有攻击合并）的 EER，数字取自各种子 `conditions.csv` 的 `Pooled` 行：
+
+| 信道条件 | 种子 42 | 种子 44 | 种子 45 | 平均 |
+|---|---:|---:|---:|---:|
+| none（无编解码） | 10.63% | 11.91% | 11.29% | 11.27% |
+| alaw | 12.80% | 13.05% | 13.25% | 13.03% |
+| ulaw | 12.57% | 13.16% | 12.94% | 12.89% |
+| g722 | 10.59% | 11.67% | 11.71% | 11.32% |
+| opus | 10.18% | 11.63% | 11.04% | 10.95% |
+| gsm | 15.41% | 15.33% | 13.88% | 14.87% |
+| pstn | 15.89% | 16.31% | 15.07% | 15.76% |
+| 全部 | 12.93% | 14.00% | 13.35% | 13.43% |
+
+对照（三个种子的 2021 eval 平均 EER / min t-DCF）：
+
+- 本项目 LFCC-GMM 同一前端设计：10.64% / 0.3923，见 [la2021-lfcc-4k-cmvn](../la2021-lfcc-4k-cmvn/README.md)。
+- 同一个 LCNN 加编解码副本替换和遮挡：9.62% / 0.3815，见 [la2021-lfcc-4k-cmvn-lcnn-codec-mask](../la2021-lfcc-4k-cmvn-lcnn-codec-mask/README.md)。
+- 官方 LFCC-LCNN 基线：9.26% / 0.3445，由组织方发布的分数文件复算，见 [official-references.json](../../project-closeout/evidence/official-references.json)；组织方只发布了一次运行的分数。
+
+本基线的三种子平均 13.43% / 0.4752，两个指标都高于上面三项。
+
+限定：
+
+- 只有三个种子，不能据此给出方差估计。
+- 三个种子不在同一台机器上跑：种子 42 在 MPS 上，种子 44、45 在 Windows 的 CUDA 上（torch 与 Python 版本也不同），不同设备的浮点运算顺序不同，逐种子的差别不能完全归于种子本身。
+- 选轮只用 2021 progress 子集，2021 eval 子集不参与选轮，每个种子只评一次。本基线的结构和超参数在出结果之前已经定下；输入前端沿用 LFCC-GMM 路线的选择，那一步的选择过程看过 eval 指标，见[该目录的说明](../la2021-lfcc-4k-cmvn/README.md)。
+- 训练损失在选中轮已接近 0：种子 42 第 17 轮为 0.00032，种子 44 第 13 轮为 0.00069，种子 45 第 17 轮为 0.00050（取自各自的 `history.csv`）。模型在训练集上已几乎完全拟合，而 2019 Dev EER 与 2021 eval EER 相差很大。
 
 ## 配置
 
@@ -47,7 +88,7 @@ python scripts/la_lcnn.py check-cache --cache "$CACHE/la2021" --audio-dir "$FLAC
 
 ```sh
 python scripts/la_lcnn.py train --data-root "$LA2019" --train-cache "$CACHE/la2019" \
-  --la2021-cache "$CACHE/la2021" --keys "$KEYS" --run-dir "$RUN" --seed 42 43 44
+  --la2021-cache "$CACHE/la2021" --keys "$KEYS" --run-dir "$RUN" --seed 42 44 45
 ```
 
 训练集约 1.4 GB，会整体读进内存。输出：
@@ -61,12 +102,12 @@ python scripts/la_lcnn.py train --data-root "$LA2019" --train-cache "$CACHE/la20
 ### 3. 2021 打分与指标
 
 ```sh
-for seed in 42 43 44; do
+for seed in 42 44 45; do
   python scripts/la_lcnn.py score --model "$RUN/results/lcnn-seed-$seed" --split la2021 \
     --cache "$CACHE/la2021" --keys "$KEYS" --output "$RUN/la2021/lcnn-seed-$seed/scores.txt.gz"
 done
 python scripts/la2021_verify.py --keys "$KEYS" --write \
-  --results "$RUN/la2021/lcnn-seed-42" "$RUN/la2021/lcnn-seed-43" "$RUN/la2021/lcnn-seed-44"
+  --results "$RUN/la2021/lcnn-seed-42" "$RUN/la2021/lcnn-seed-44" "$RUN/la2021/lcnn-seed-45"
 ```
 
 分数文件的格式和顺序与 `la2021_score.py` 相同，`la2021_verify.py --write` 生成的文件也与 GMM 相同：`metrics.json` 含合并 EER 和 min t-DCF，`conditions.csv` 含各攻击 × 编解码条件，`verification.json` 含按 2019 Dev EER 阈值得到的 eval 误拒率和误接收率。`metrics.json` 的 `classifier`、`seed`、`features`、`normalization` 取自模型的 `summary.json`，没有 `k`。`--split dev` 可以用导出的权重重新为 Dev 打分，结果应与训练写出的 `scores.txt` 逐字节相同。
@@ -76,7 +117,7 @@ python scripts/la2021_verify.py --keys "$KEYS" --write \
 ```sh
 D=docs/experiments/la2021-lfcc-4k-cmvn-lcnn
 python scripts/la2021_verify.py --keys "$KEYS" \
-  --results "$D/la2021/lcnn-seed-42" "$D/la2021/lcnn-seed-43" "$D/la2021/lcnn-seed-44"
+  --results "$D/la2021/lcnn-seed-42" "$D/la2021/lcnn-seed-44" "$D/la2021/lcnn-seed-45"
 ```
 
 ## 在 Windows（CUDA）或其他电脑上训练一个种子
@@ -136,7 +177,7 @@ $FLAC2021 = "<数据目录>\ASVspoof2021_LA_eval\flac"   # 只有途径 B 需要
 $KEYS = "<数据目录>\keys"                    # 其下有 LA\CM\trial_metadata.txt
 $CACHE = "<缓存目录>"                        # 其下有 la2019、la2021
 $RUN = "<运行目录>"                          # 仓库外的新目录
-$SEED = 45                                  # 示例，实际种子见下文的种子约定
+$SEED = 45                                  # 示例，实际用过的种子见下文的种子约定
 ```
 
 途径 B 先构建并核对缓存（途径 A 跳过）：
@@ -177,7 +218,7 @@ $env:LA_FLAC_RECOVER = "<工具目录>\la2021_flac_recover.exe"
 
 ### 4. 种子约定
 
-种子 42 已经训练完成（在训练记录代码版本之前跑的，`summary.json` 没有 `os`、`commit` 等字段）。每台电脑各用一个不同的种子；开跑前先在 PR 里登记自己用的种子，避免重复。除 `--seed` 和 `--device` 外，所有参数保持默认；`--train-limit`、`--epochs` 之类只用于冒烟测试，这样的结果不要交回（交回清单里 `default_recipe` 会是 `false`）。
+实际训练情况：种子 42 在 Mac（MPS）上训练（在训练记录代码版本之前跑的，`summary.json` 没有 `os`、`commit` 等字段），种子 44、45 在 Windows（CUDA）上训练；种子 43 没有跑出正式结果。如果有人想再跑一个种子，应选一个不同于 42、44、45 的值，每台电脑各用一个不同的种子，避免重复。除 `--seed` 和 `--device` 外，所有参数保持默认；`--train-limit`、`--epochs` 之类只用于冒烟测试，这样的结果不要交回（交回清单里 `default_recipe` 会是 `false`）。
 
 ### 5. 交回什么
 
@@ -205,7 +246,9 @@ $env:LA_FLAC_RECOVER = "<工具目录>\la2021_flac_recover.exe"
 |---|---:|---:|---:|---|
 | Apple M4（MPS） | 约 2.3–2.6 分钟 | 约 0.6–0.75 分钟 | 约 2–3 分钟 | 实测（训练为外推） |
 | CPU（同机 10 核） | 约 4.8 分钟 | 约 2.8 分钟 | 约 12 分钟 | 由批耗时和 2,485 条 Dev 打分外推 |
-| CUDA（8 GB 显存） | 约 0.3–0.6 分钟 | 约 0.2 分钟 | 约 1 分钟 | 估算，未实测 |
+| CUDA（8 GB 显存） | 约 0.3–0.6 分钟 | 约 0.2 分钟 | 约 1 分钟 | 估算，未实测（实测见下） |
+
+CUDA 一行是训练前的估算；之后种子 44、45 在 Windows（CUDA）上完成了完整训练，`summary.json` 记录的 `training_seconds` 分别为 1542 秒（23 轮）和 1796 秒（27 轮）。同一字段在 MPS 上的种子 42 为 5037 秒（27 轮）。
 
 在 MPS 上每轮训练加选模型打分合计约 3 分钟。按最多 50 轮计，每个种子最坏约 2.5–3 小时（MPS），在 CPU 上约 6 小时，早停会缩短。MPS 第一轮的打分慢 5–10 秒，用于编译新的批形状。
 
@@ -221,11 +264,11 @@ $env:LA_FLAC_RECOVER = "<工具目录>\la2021_flac_recover.exe"
 - `tests/test_lcnn_model.py` 覆盖前向、批内独立、`params.npz` 往返、CPU 上中断续训与不中断训练逐位相同，以及 Dev 重打分；没有 torch 时整份跳过。
 
 - 跨平台（`tests/test_lcnn_platform.py`，在 macOS 上运行）：LCNN 路线的文本读写都显式指定 UTF-8 和 `\n` 换行，不受中文 Windows 默认 GBK 编码和 `\r\n` 的影响；进程池只用 spawn；2021 分数 gzip 头不含文件名和时间，相同分数写出相同字节；`summary.json` 含设备、系统和版本，不含主机名、用户名和路径。`seed` 子命令在真实 2019 Train 缓存的小子集和真实协议 ID 的小合成缓存上于 CPU 跑通，中断后续训与不中断逐位相同，交回目录合并进本目录后复算通过。与改动前的代码在 CPU 上做同一次小训练，`params.npz` 和 Dev 分数逐字节相同。
+- 三个种子（42、44、45）的完整训练和 2021 评测已完成，结果见上文「结果」一节。各自的 `verification.json` 复算 EER 和 min t-DCF 与 `metrics.json` 一致，181,566 条分数、148,176 条 eval 试验都参与了核对。本说明的模型选择和超参数现在有了一组结果，但只有三个种子，且来自两种设备。
+- CUDA 上的运行与耗时：种子 44、45 在 Windows（CUDA）上完成了完整训练，`training_seconds` 分别为 1542 秒和 1796 秒（见「预计耗时」一节）。这两个种子的 `summary.json` 里 `nondeterministic_ops` 都是空列表，即这两次运行中没有发现缺少确定性实现的算子。
 
 未验证：
 
-- Windows 真机：CUDA 上的训练、确定性设置是否真的没有 `nondeterministic_ops`、spawn 进程池下的 `prepare`、MSVC 编译的 `la2021_flac_recover`、GBK 系统区域下的完整运行，都还没有在 Windows 上实测。
+- Windows 真机：spawn 进程池下的 `prepare`、MSVC 编译的 `la2021_flac_recover`、GBK 系统区域下的完整运行。种子 44、45 在 Windows 上完成了训练和评测，但结果文件不能证明这几项各自是否经过，没有单独核实。
 
-- 完整训练和任何 LCNN 指标（完整训练结果尚未产出）；本说明的模型选择和超参数都还没有经过结果检验。
-- CUDA 上的运行与耗时（未实测，只有估算）。
 - 中断续训在 MPS 上的这次冒烟运行中逐位一致，但不作保证。
