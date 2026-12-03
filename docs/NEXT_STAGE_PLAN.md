@@ -1,5 +1,7 @@
 # LFCC-GMM 之后的规划
 
+> **说明：** 本文是 LCNN 阶段开始前写的规划，所列事项已完成，最终结果见 [关键节点实验报告](PROJECT_EXPERIMENT_REPORT.md) 和 [训练里程碑](TRAINING_MILESTONES.md)。下文保留原文作记录，仅修正了与现状明显矛盾的状态。
+
 LFCC-GMM 路线已经收尾（状态见 [LA_SMALL_RUN_PLAN.md](LA_SMALL_RUN_PLAN.md)）。本文保留 2026-11-21 制定的历史规划。2026-11-30 更新：LCNN 基线、编解码加遮挡增强、单项消融与 K 选择记录已完成归档，当前结果与剩余交付边界见 [关键节点实验报告](PROJECT_EXPERIMENT_REPORT.md)。下文原时间安排不再代表当前完成状态。
 
 ## 截止日期
@@ -24,11 +26,11 @@ LFCC-GMM 路线已经收尾（状态见 [LA_SMALL_RUN_PLAN.md](LA_SMALL_RUN_PLAN
 
 | 时间 | 工作 | 产出 | 状态 |
 | --- | --- | --- | --- |
-| 11/21–11/25 | 深度模型对照 | 一个神经网络模型在 2021 LA 上的结果，与 GMM 并排 | 未开始 |
-| 11/24–11/27 | 泛化和阈值 | 跨数据集测试结果，一个定好的固定阈值 | 未开始 |
-| 11/26–11/28 | Demo | 输入音频、输出判断的检测应用 | 未开始 |
-| 11/27–11/29 | 展示 | 幻灯片和问答准备 | 未开始 |
-| 11/30–12/13 | 报告和代码整理 | 按课程要求的五部分报告、代码说明 | 未开始 |
+| 11/21–11/25 | 深度模型对照 | 一个神经网络模型在 2021 LA 上的结果，与 GMM 并排 | 已完成（[LCNN 基线](experiments/la2021-lfcc-4k-cmvn-lcnn/README.md)、[编解码加遮挡增强](experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/README.md)） |
+| 11/24–11/27 | 泛化和阈值 | 跨数据集测试结果，一个定好的固定阈值 | 固定阈值迁移已分析（见[关键节点实验报告](PROJECT_EXPERIMENT_REPORT.md)第 9 节）；跨数据集测试未做 |
+| 11/26–11/28 | Demo | 输入音频、输出判断的检测应用 | 未在仓库中记录 |
+| 11/27–11/29 | 展示 | 幻灯片和问答准备 | 未在仓库中记录 |
+| 11/30–12/13 | 报告和代码整理 | 按课程要求的五部分报告、代码说明 | 未在仓库中记录 |
 
 ## 各项怎么做
 
@@ -45,9 +47,9 @@ LFCC-GMM 路线已经收尾（状态见 [LA_SMALL_RUN_PLAN.md](LA_SMALL_RUN_PLAN
 | 系统 | 合并 EER (%) | min t-DCF | 来源 |
 | --- | ---: | ---: | --- |
 | 官方 LFCC-GMM | 19.30 | 0.5758 | [official](experiments/la2021-lfcc-gmm/official/metrics.json) |
-| 官方 CQCC-GMM | 15.62 | 0.4974 | 由组织方发布的分数文件用同一套指标重算；重算结果尚未入库 |
-| 官方 LFCC-LCNN | 9.26 | 0.3445 | 由组织方发布的分数文件用同一套指标重算；重算结果尚未入库 |
-| 官方 RawNet2 | 9.50 | 0.4257 | 由组织方发布的分数文件用同一套指标重算；重算结果尚未入库 |
+| 官方 CQCC-GMM | 15.62 | 0.4974 | 由组织方发布的分数文件用同一套指标重算，已入库，见 [official-references.json](project-closeout/evidence/official-references.json) |
+| 官方 LFCC-LCNN | 9.26 | 0.3445 | 由组织方发布的分数文件用同一套指标重算，已入库，见 [official-references.json](project-closeout/evidence/official-references.json) |
+| 官方 RawNet2 | 9.50 | 0.4257 | 由组织方发布的分数文件用同一套指标重算，已入库，见 [official-references.json](project-closeout/evidence/official-references.json) |
 | 本项目 LFCC-GMM（真实 0–4 kHz、逐句归一化、K=512） | 10.64 | 0.3923 | [la2021-lfcc-4k-cmvn](experiments/la2021-lfcc-4k-cmvn/README.md) |
 
 ### 泛化和阈值
@@ -86,11 +88,11 @@ LFCC-GMM 路线已经收尾（状态见 [LA_SMALL_RUN_PLAN.md](LA_SMALL_RUN_PLAN
 3. Demo
 4. 跨数据集测试
 
-数据量实验（B3）、编解码增强训练、多系统分数融合放最后，来不及就只写进后续工作。
+数据量实验（B3）、编解码增强训练、多系统分数融合放最后，来不及就只写进后续工作。实际结果：编解码增强训练已完成，见 [la2021-lfcc-4k-cmvn-lcnn-codec-mask](experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/README.md)；数据量实验和多系统分数融合未做。
 
 ## 待定事项
 
-- 深度模型在哪台机器、用什么环境训练。
-- 是否获取 In-the-Wild 数据。
-- Demo 的具体形式。
-- 小组分工。
+- 深度模型在哪台机器、用什么环境训练。结论：LCNN 种子 42 在 Mac（MPS）上训练，种子 44、45 在 Windows（CUDA）上训练，见[实验说明](experiments/la2021-lfcc-4k-cmvn-lcnn/README.md)。
+- 是否获取 In-the-Wild 数据。结论：仓库里没有 In-the-Wild 实测产物，跨数据集测试未做。
+- Demo 的具体形式。未在仓库中记录。
+- 小组分工。未在仓库中记录。

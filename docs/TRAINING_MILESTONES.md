@@ -66,7 +66,7 @@ K=128 按信道条件的 EER（%）：
 
 结论：干净条件很好，过电话信道后崩到 30% 左右。原因是特征频带和 2021 的窄带信道对不上，加上信道造成的分数偏移。
 
-来源：[experiments/la2021-lfcc-gmm/](experiments/la2021-lfcc-gmm/)（`k-128/`、`k-256/`、`k-512/` 下的 `metrics.json` 和 `conditions.csv`）、[官方分数复算](experiments/la2021-lfcc-gmm/official/metrics.json)、[experiments/la2021-lfcc-4k-cmvn/](experiments/la2021-lfcc-4k-cmvn/README.md)
+来源：[experiments/la2021-lfcc-gmm/](experiments/la2021-lfcc-gmm/README.md)（`k-128/`、`k-256/`、`k-512/` 下的 `metrics.json` 和 `conditions.csv`）、[官方分数复算](experiments/la2021-lfcc-gmm/official/metrics.json)、[experiments/la2021-lfcc-4k-cmvn/](experiments/la2021-lfcc-4k-cmvn/README.md)
 
 ## 5. 换 0–4 kHz 前端加逐句 CMVN（K=512，最终配置）
 
@@ -207,14 +207,14 @@ A18 几乎没有改善，A17 和 A19 仍在 15% 以上，是剩余误差的主�
 | LFCC-LCNN 基线（三种子平均） | 13.43 | 0.4752 |
 | LFCC-LCNN 加增强（三种子平均） | 9.62 | 0.3815 |
 | 官方 LFCC-GMM（分数文件复算） | 19.30 | 0.5758 |
-| 官方 LFCC-LCNN（论文，单次运行） | 9.26 | 0.3445 |
+| 官方 LFCC-LCNN（组织方分数文件复算，单次运行） | 9.26 | 0.3445 |
 
-官方 LFCC-LCNN 的数字取自论文（arXiv:2109.00537 表 6），本仓库没有重算。官方 LFCC-GMM 是本仓库用同一评测包对组织方发布的分数文件复算的结果，不是同配置对照，只能并列。
+官方 LFCC-LCNN 的数字由组织方发布的分数文件复算，见 [official-references.json](project-closeout/evidence/official-references.json)。官方 LFCC-GMM 是本仓库用同一评测包对组织方发布的分数文件复算的结果，不是同配置对照，只能并列。
 
-来源：[experiments/la2021-lfcc-gmm/](experiments/la2021-lfcc-gmm/)、[experiments/la2021-lfcc-4k-cmvn/](experiments/la2021-lfcc-4k-cmvn/README.md)、[experiments/la2021-lfcc-4k-cmvn-lcnn/](experiments/la2021-lfcc-4k-cmvn-lcnn/README.md)、[experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/](experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/README.md)、[NEXT_STAGE_PLAN.md](NEXT_STAGE_PLAN.md)
+来源：[experiments/la2021-lfcc-gmm/](experiments/la2021-lfcc-gmm/README.md)、[experiments/la2021-lfcc-4k-cmvn/](experiments/la2021-lfcc-4k-cmvn/README.md)、[experiments/la2021-lfcc-4k-cmvn-lcnn/](experiments/la2021-lfcc-4k-cmvn-lcnn/README.md)、[experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/](experiments/la2021-lfcc-4k-cmvn-lcnn-codec-mask/README.md)、[NEXT_STAGE_PLAN.md](NEXT_STAGE_PLAN.md)
 
 # 四、数据来源上的说明
 
-- 旧特征上 2021 的结果目录 `experiments/la2021-lfcc-gmm/` 没有说明文件，K=256 的 28.98% / 0.8301 只在它的 `k-256/metrics.json` 里。
+- 旧特征上 2021 的三个 K 的结果和组织方 LFCC-GMM 的复算见 [experiments/la2021-lfcc-gmm/](experiments/la2021-lfcc-gmm/README.md)。
 - 选 K 一节、第一次 GMM 前端筛选和 LCNN 探索阶段的数字来自仓库外的探索代码，生成这些数字的脚本不在仓库。已归档的记录：选 K 见 [k-selection](experiments/la2021-lfcc-4k-cmvn/k-selection/README.md)（含 `k-selection.csv` 和 `selected_k.json`）；K=128、种子 42 的 GMM 前端筛选共 15 次运行，汇总表见 [exploratory-gmm-screening.md](project-closeout/evidence/exploratory-gmm-screening.md)，其中 9 次（raw、cms、cmvn、vadcmvn、sw3s、aug-cmvn、4k-cmvn、4k-aug-cmvn、tel-aug-cmvn）的 `metrics.json` 和 `config.json` 在 [exploratory-gmm/](project-closeout/evidence/exploratory-gmm/)，另 6 次只有汇总表里的数字；LCNN 探索阶段的逐实验汇总（选中轮、progress 与 Dev EER、第 11–20 轮窗口均值、配方对比）见 [exploratory-lcnn-selection.md](project-closeout/evidence/exploratory-lcnn-selection.md)，只有汇总表，没有逐轮曲线，也没有对应的训练和汇总脚本。
 - 各节点用的 Dev 规模不同（60 / 1,200 / 24,844 条），不同节点之间的 Dev EER 不能直接比较。

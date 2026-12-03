@@ -32,7 +32,7 @@
 
 - 本项目 LFCC-GMM 同一前端设计：10.64% / 0.3923，见 [la2021-lfcc-4k-cmvn](../la2021-lfcc-4k-cmvn/README.md)。
 - 同一个 LCNN 加编解码副本替换和遮挡：9.62% / 0.3815，见 [la2021-lfcc-4k-cmvn-lcnn-codec-mask](../la2021-lfcc-4k-cmvn-lcnn-codec-mask/README.md)。
-- 官方 LFCC-LCNN 基线：9.26% / 0.3445（arXiv:2109.00537 表 6，单次运行，本仓库没有重算）。
+- 官方 LFCC-LCNN 基线：9.26% / 0.3445，由组织方发布的分数文件复算，见 [official-references.json](../../project-closeout/evidence/official-references.json)；组织方只发布了一次运行的分数。
 
 本基线的三种子平均 13.43% / 0.4752，两个指标都高于上面三项。
 
@@ -88,7 +88,7 @@ python scripts/la_lcnn.py check-cache --cache "$CACHE/la2021" --audio-dir "$FLAC
 
 ```sh
 python scripts/la_lcnn.py train --data-root "$LA2019" --train-cache "$CACHE/la2019" \
-  --la2021-cache "$CACHE/la2021" --keys "$KEYS" --run-dir "$RUN" --seed 42 43 44
+  --la2021-cache "$CACHE/la2021" --keys "$KEYS" --run-dir "$RUN" --seed 42 44 45
 ```
 
 训练集约 1.4 GB，会整体读进内存。输出：
@@ -102,12 +102,12 @@ python scripts/la_lcnn.py train --data-root "$LA2019" --train-cache "$CACHE/la20
 ### 3. 2021 打分与指标
 
 ```sh
-for seed in 42 43 44; do
+for seed in 42 44 45; do
   python scripts/la_lcnn.py score --model "$RUN/results/lcnn-seed-$seed" --split la2021 \
     --cache "$CACHE/la2021" --keys "$KEYS" --output "$RUN/la2021/lcnn-seed-$seed/scores.txt.gz"
 done
 python scripts/la2021_verify.py --keys "$KEYS" --write \
-  --results "$RUN/la2021/lcnn-seed-42" "$RUN/la2021/lcnn-seed-43" "$RUN/la2021/lcnn-seed-44"
+  --results "$RUN/la2021/lcnn-seed-42" "$RUN/la2021/lcnn-seed-44" "$RUN/la2021/lcnn-seed-45"
 ```
 
 分数文件的格式和顺序与 `la2021_score.py` 相同，`la2021_verify.py --write` 生成的文件也与 GMM 相同：`metrics.json` 含合并 EER 和 min t-DCF，`conditions.csv` 含各攻击 × 编解码条件，`verification.json` 含按 2019 Dev EER 阈值得到的 eval 误拒率和误接收率。`metrics.json` 的 `classifier`、`seed`、`features`、`normalization` 取自模型的 `summary.json`，没有 `k`。`--split dev` 可以用导出的权重重新为 Dev 打分，结果应与训练写出的 `scores.txt` 逐字节相同。
@@ -117,7 +117,7 @@ python scripts/la2021_verify.py --keys "$KEYS" --write \
 ```sh
 D=docs/experiments/la2021-lfcc-4k-cmvn-lcnn
 python scripts/la2021_verify.py --keys "$KEYS" \
-  --results "$D/la2021/lcnn-seed-42" "$D/la2021/lcnn-seed-43" "$D/la2021/lcnn-seed-44"
+  --results "$D/la2021/lcnn-seed-42" "$D/la2021/lcnn-seed-44" "$D/la2021/lcnn-seed-45"
 ```
 
 ## 在 Windows（CUDA）或其他电脑上训练一个种子
@@ -177,7 +177,7 @@ $FLAC2021 = "<数据目录>\ASVspoof2021_LA_eval\flac"   # 只有途径 B 需要
 $KEYS = "<数据目录>\keys"                    # 其下有 LA\CM\trial_metadata.txt
 $CACHE = "<缓存目录>"                        # 其下有 la2019、la2021
 $RUN = "<运行目录>"                          # 仓库外的新目录
-$SEED = 45                                  # 示例，实际种子见下文的种子约定
+$SEED = 45                                  # 示例，实际用过的种子见下文的种子约定
 ```
 
 途径 B 先构建并核对缓存（途径 A 跳过）：
@@ -218,7 +218,7 @@ $env:LA_FLAC_RECOVER = "<工具目录>\la2021_flac_recover.exe"
 
 ### 4. 种子约定
 
-种子 42 已经训练完成（在训练记录代码版本之前跑的，`summary.json` 没有 `os`、`commit` 等字段）。每台电脑各用一个不同的种子；开跑前先在 PR 里登记自己用的种子，避免重复。除 `--seed` 和 `--device` 外，所有参数保持默认；`--train-limit`、`--epochs` 之类只用于冒烟测试，这样的结果不要交回（交回清单里 `default_recipe` 会是 `false`）。
+实际训练情况：种子 42 在 Mac（MPS）上训练（在训练记录代码版本之前跑的，`summary.json` 没有 `os`、`commit` 等字段），种子 44、45 在 Windows（CUDA）上训练；种子 43 没有跑出正式结果。如果有人想再跑一个种子，应选一个不同于 42、44、45 的值，每台电脑各用一个不同的种子，避免重复。除 `--seed` 和 `--device` 外，所有参数保持默认；`--train-limit`、`--epochs` 之类只用于冒烟测试，这样的结果不要交回（交回清单里 `default_recipe` 会是 `false`）。
 
 ### 5. 交回什么
 
