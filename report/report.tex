@@ -1,0 +1,299 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{url}
+\usepackage{graphicx}
+
+\urlstyle{same}
+
+\begin{document}
+
+\title{Diagnosing and Closing the Cross-Condition Gap in Speech Deepfake Detection}
+
+\author{\vspace*{-30pt}}
+
+\maketitle
+\pagestyle{empty}
+
+\begin{abstract}
+Detectors trained on ASVspoof 2019 LA are reported to lose much of their accuracy on the ASVspoof 2021 LA evaluation set, whose recordings pass through telephone codecs and transmission channels. This report studies that loss on one fixed training corpus and tests two interventions: a front-end correction for an LFCC-GMM and training-time augmentation for an LFCC-LCNN. On the 2021 LA evaluation subset, the GMM improves from 33.5\% to 10.8\% equal error rate (EER) when the filterbank is placed on the true 0-4 kHz band and per-utterance mean-variance normalisation is added. The LCNN improves from a three-seed mean of 13.4\% to 9.6\% with codec copies and feature masking during training. The gains are largest in telephone conditions, while the corrected GMM loses accuracy on clean audio. Increasing the GMM mixture size does not resolve the cross-condition gap, and the two LCNN augmentations are unreliable when tested separately. Clean development-set fit alone therefore fails to predict cross-condition performance, while channel-matched features and training distortions reduce the observed gap.
+\end{abstract}
+
+\begin{IEEEkeywords}
+anti-spoofing, ASVspoof, domain mismatch, GMM, LCNN, LFCC, speech deepfake detection
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Text-to-speech and voice conversion now produce speech that sounds natural in short clips and can imitate a target speaker~\cite{li2024survey}. The same technology enables voice fraud, impersonation and synthetic audio in news, and it threatens speaker verification systems, which accept speech without asking whether a human produced it~\cite{muller2022generalize}. Countermeasures trained on public challenge data detect the artefacts of a particular generator family well, but their accuracy falls once the recording chain changes. The ASVspoof 2021 evaluation set was built to test exactly that: the same logical-access task, but the audio has passed through codecs used in real telephone networks, so the detector must survive a distribution shift it never saw during training~\cite{asvspoof2021}.
+
+This report asks where that shift hurts a detector and what a team with ordinary compute can do about it. We work with one training set, ASVspoof 2019 LA train, and evaluate zero-shot on the ASVspoof 2021 LA evaluation subset. Two routes are compared under that protocol. The first keeps the classical LFCC-GMM pipeline, which pairs linear-frequency cepstral coefficients (LFCC) with a Gaussian mixture model (GMM), and changes only the input representation, using a two-factor ablation over analysis band and per-utterance normalisation. The second keeps the front end fixed and changes how an LFCC-LCNN (light convolutional neural network) is trained, by showing it codec-degraded copies of the training audio and masking time and cepstral spans.
+
+The results are consistent in direction and differ in size. The front-end correction brings the GMM from 33.5\% to 10.8\% EER on seed 42, close to the 9.3\% of the official LFCC-LCNN baseline. Training augmentation brings the three-seed LCNN mean from 13.4\% to 9.6\%. Per-channel numbers show that the gains are concentrated in telephone conditions. The corrected GMM becomes worse on clean audio, while the augmented LCNN improves in all seven conditions for seed 42.
+
+Increasing the mixture size beyond the point where the development set saturates does not help cross-condition performance. In the short LCNN exploration, codec copies alone produce no visible improvement and masking alone varies strongly by seed. We also report the limits of the evidence: the front-end variants were developed with evaluation metrics visible and the seed budget is three runs.
+
+\section{Related Work}
+
+The ASVspoof challenge series has defined the task and the data for the field. ASVspoof 2019 provided the large logical-access database used here, with synthesized and converted attacks A01 to A19~\cite{wang2020asvspoof,todisco2019asvspoof}. ASVspoof 2021 kept the task but re-recorded the evaluation audio through codecs and telephone channels, and reports both equal error rate (EER) and the minimum tandem detection cost function (min t-DCF), the latter pricing spoofing errors through a downstream speaker verification system~\cite{asvspoof2021,delgado2021plan,kinnunen2020tdcf}.
+
+Countermeasures divide into front-end features and back-end classifiers. The challenge baselines pair LFCC features with a GMM, and LFCC with a light convolutional network~\cite{lavrentyeva2019stc}. Later systems moved to end-to-end waveform models such as RawNet2~\cite{tak2021rawnet2} and to spectro-temporal graph attention in AASIST~\cite{jung2022aasist}, which report near-zero error on matched 2019 evaluation data.
+
+Another line of work asks why these systems fail outside their training domain. M\"uller et al.~re-implemented twelve published detectors and tested them on in-the-wild data, and found that all of them lose a large part of their accuracy once the evaluation data no longer share the generator and recording conditions of the benchmark~\cite{muller2022generalize}. Their conclusion, that benchmark accuracy is a weak predictor of out-of-domain accuracy, is the starting point of our experiments. Data augmentation and diverse training conditions are the usual remedies, and the survey in~\cite{li2024survey} lists them among the main open directions.
+
+This report isolates two sources of cross-condition error under a fixed training corpus and evaluation protocol. The GMM experiments change the LFCC representation while keeping the classifier fixed. The LCNN experiments keep the corrected LFCC front end and network fixed while changing the training data seen by the model.
+
+\section{Data and Evaluation Protocol}
+
+Table~\ref{tab:data} lists the splits. Training uses only ASVspoof 2019 LA train, 25,380 utterances with 2,580 bonafide and 22,800 spoofed, recorded at 16 kHz. The 2019 LA development set has 24,844 utterances from speakers that do not appear in train. ASVspoof 2021 LA provides evaluation audio only: 16,926, 16,464 and 148,176 trials in the hidden, progress and eval subsets, 181,566 in total, with 14,816 bonafide and 133,360 spoofed trials in eval. We report on the eval subset. The non-overlapping progress subset is used to choose GMM capacity, the LCNN augmentation recipe and LCNN checkpoints. The front-end ablation was exploratory and used eval metrics during development, as discussed in Section~VI. Evaluation audio passes through seven conditions: no codec, A-law, $\mu$-law, G.722, PSTN (public switched telephone network), GSM (global system for mobile communications) and Opus.
+
+\begin{table}[t]
+\centering
+\caption{Data used, in utterances. Only the 2019 training split is used for fitting.}
+\label{tab:data}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrr}
+\toprule
+Set & Role & Bonafide & Spoof & Total\\
+\midrule
+2019 LA train & training & 2,580 & 22,800 & 25,380\\
+2019 LA dev & validation & 2,548 & 22,296 & 24,844\\
+2021 LA progress & selection & 1,676 & 14,788 & 16,464\\
+2021 LA eval & reporting & 14,816 & 133,360 & 148,176\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two metrics are used. Equal error rate is the error at the threshold where the false rejection and false acceptance rates cross. The minimum tandem detection cost function weights spoofing and verification errors with the officially supplied cost parameters and takes the best threshold~\cite{delgado2021plan,kinnunen2020tdcf}. Pooled EER is computed on all trials of a subset, not averaged over conditions, because the two are not equal when score distributions differ across channels. Unless stated otherwise, all 2021 numbers come from the official evaluation package, run on scores for all 181,566 trials, with a coverage check that fails if any trial is missing.
+
+One data problem cost time and is worth recording. About 19,800 of the 2021 files did not decode to the PCM that their own STREAMINFO MD5 checksum describes, so the decoder was not returning the original samples. We recovered the PCM directly from the FLAC frame headers for 79,645 files and verified every trial against that checksum. The correction moved the frozen GMM EER by less than 0.08 percentage points, but the numbers in this report are from the corrected audio.
+
+\section{Method}
+
+\subsection{LFCC Front End}
+
+All handcrafted systems share one front end: 30 ms Hamming window, 15 ms hop, 1024-point fast Fourier transform (FFT), 70 triangular filters, 20 cepstral coefficients from a discrete cosine transform (DCT), plus first and second differences, 60 dimensions per frame. The original implementation passed a 4 kHz upper limit to the filterbank library, which then labelled its 513 FFT bins as if they were uniformly spread over 0-4 kHz. At 16 kHz this places the 70 filters over the real 0-8 kHz range, so the intended telephone band was never implemented. We added a second variant that places the same filters at their true frequencies, with zero weight above 4 kHz. Per-utterance mean-variance normalisation (CMVN) subtracts the mean and divides by the standard deviation of each of the 60 columns of one utterance.
+
+\subsection{GMM Classifier}
+
+Each class gets one diagonal-covariance Gaussian mixture with $K$ components, fitted by expectation maximisation. Each class starts from every tenth utterance of the training protocol (258 bonafide and 2,280 spoofed utterances), refined there for at most ten rounds, and then the full set of training frames of that class is used until the mean per-frame log-likelihood changes by less than $10^{-3}$ between rounds. A variance floor of $10^{-6}$ keeps the components from collapsing. The score of an utterance is the mean over its frames of the log-likelihood ratio between the bonafide and spoofed models, and a single threshold on that score gives the decision. At $K=512$, the two class models contain about 124,000 trainable parameters in total.
+
+\subsection{LCNN Classifier}
+
+The network follows the 2021 LFCC-LCNN baseline: nine convolutional layers with max-feature-map activations, four $2\times2$ max-pooling steps, batch normalisation, dropout of 0.7, a two-layer bidirectional LSTM with a residual connection, mean pooling over time, and a linear layer that outputs one logit~\cite{asvspoof2021}. It has 269,729 parameters. Batches are 400 frames, about 6 s at the 15 ms hop of the front end; longer training utterances are cropped at a random offset, shorter ones are repeated, and at scoring time the whole utterance is used. Training minimises binary cross-entropy on the logit with class weights proportional to the training counts, which gives the bonafide term a weight of 8.84. The optimiser is Adam with a learning rate of $3\times10^{-4}$, halved every ten epochs, batch size 64 and at most 50 epochs.
+
+\subsection{Training-Time Augmentation}
+
+Two augmentations are applied to training batches only, and both are switched off at scoring time. For the first, every training utterance gets one codec copy: the waveform is encoded and decoded with ffmpeg as A-law (8 kHz, G.711), $\mu$-law (8 kHz, G.711), G.722 (16 kHz) or Opus (narrowband, 8 kbit/s), so about 6,345 utterances carry each codec. The assignment is stratified by label and attack so that a codec is not accidentally tied to a class. Decoded audio is truncated or zero-padded to the original sample count, so the copy has the same frame count as the original. In each epoch an utterance is replaced by its copy with probability 0.5.
+
+The second augmentation masks spans of the feature matrix after CMVN and cropping: two time spans of 0-40 frames covering all 60 dimensions, and two cepstral spans of 0-3 adjacent static coefficients together with their first and second differences. Masked entries are set to zero, which equals the utterance mean after CMVN. The matrix shape is unchanged, so masking removes local evidence without changing the model input dimensions.
+
+\section{Results}
+
+\subsection{Baselines and the Size of the Gap}
+
+Table~\ref{tab:kgrid} reports the mixture-size study on 2019 dev and the frozen transfer of all nine mixtures to 2021 eval. On the original front end the development error falls to zero at $K=128$, and the gap to 2021 is then 30 percentage points. Capacity does not close it. Over the whole sweep the 2021 EER stays between 21.9\% at $K=16$ and 51.2\% at $K=2$, and the best min t-DCF is 0.637 at $K=32$, still far above the 0.392 of the corrected front end in Table~\ref{tab:ablation}. The ranking is not monotonic, and the largest mixture, $K=512$, is one of the worst at 33.5\% EER, while training time grows from 2 s to 863 s over the sweep. A development set that can be separated perfectly by a threshold is of little use for predicting cross-condition behaviour, and a larger mixture is not the missing ingredient.
+
+\begin{table}[t]
+\centering
+\caption{GMM mixture size on the original front end, seed 42. Dev EER and training time for all $K$; 2021 LA eval EER and min t-DCF for all mixtures. Rounds are given as bonafide/spoofed; EER is in percent and time in seconds.}
+\label{tab:kgrid}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$K$ & Dev EER & Rounds & Time (s) & Eval EER & t-DCF\\
+\midrule
+2 & 10.750 & 4/3 & 2.3 & 51.25 & 1.000\\
+4 & 6.987 & 11/46 & 12.2 & 25.93 & 0.846\\
+8 & 2.664 & 6/23 & 8.7 & 27.35 & 0.885\\
+16 & 0.555 & 17/45 & 20.4 & 21.94 & 0.790\\
+32 & 0.0796 & 30/58 & 40.8 & 22.57 & 0.637\\
+64 & 0.0443 & 76/56 & 77.1 & 29.65 & 0.781\\
+128 & 0.000 & 54/73 & 180.4 & 30.16 & 0.804\\
+256 & 0.000 & 66/62 & 331.0 & 28.98 & 0.830\\
+512 & 0.00224 & 76/79 & 862.6 & 33.52 & 0.888\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The LCNN baseline, trained on the corrected front end described in the next subsection, has a 2019 dev EER of 4.40\% and a 2021 eval EER of 12.93\% with min t-DCF 0.4643 on seed 42; over seeds 42, 44 and 45 the mean is 13.43\% and 0.4752. These independently trained baselines do not exactly match the organisers' implementations. As reference points, the scoring files released by the organisers give 19.30\% and 0.576 for LFCC-GMM, 15.62\% and 0.497 for CQCC-GMM, 9.26\% and 0.345 for LFCC-LCNN, and 9.50\% and 0.426 for RawNet2 on the same eval subset.
+
+\subsection{Correcting the GMM Front End}
+
+Table~\ref{tab:ablation} turns the two front-end changes on and off with everything else fixed: the full training set, $K=512$, seed 42, and one training run per cell. Each factor alone helps, but neither comes close to the combination. Their joint effect differs from the sum of the two individual reductions by 6.5 percentage points, so the effects interact. The table establishes the interaction but does not identify its mechanism. The cost is also visible: Dev EER rises from 0.002\% to 10.13\%, and the clean 2021 condition gets worse, from 3.80\% to 8.57\%. The combined front end trades accuracy in matched conditions for robustness across codecs, which is useful for this task but not a free improvement.
+
+\begin{table}[t]
+\centering
+\caption{Front-end ablation, $K=512$, seed 42, full 2019 LA train. Both band settings nominally ask for a 4 kHz limit; the first is the library's mislabelled FFT axis, which covers 0-8 kHz in practice. EER is in percent.}
+\label{tab:ablation}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrr}
+\toprule
+Effective band & CMVN & Dev EER & Eval EER & t-DCF\\
+\midrule
+0-8 kHz & off & 0.00224 & 33.52 & 0.888\\
+0-4 kHz & off & 6.80 & 20.94 & 0.609\\
+0-8 kHz & on & 3.77 & 16.81 & 0.511\\
+0-4 kHz & on & 10.13 & 10.77 & 0.392\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The choice of $K$ was repeated on the corrected front end, because the capacity that is best for the original front end need not be best for the corrected one. On the 2021 progress subset, EER falls monotonically over the grid we tested: 13.01\% at $K=64$, 11.81\% at 128, 11.34\% at 256 and 11.02\% at 512. An off-grid run at $K=1024$ gave 10.20\%, so 512 is the best point of our grid and not a global optimum. Three seeds at $K=512$ give 10.77, 10.50 and 10.65\% EER, mean 10.64\%, and min t-DCF 0.3923, so the result does not hinge on one initialisation.
+
+Broken down by condition, the corrected GMM gives its largest gains on PSTN and GSM, while the clean and G.722 conditions become worse. For seed 42, PSTN goes from 42.77\% to 13.26\%, GSM from 26.45\% to 11.96\%, G.722 from 8.52\% to 9.70\% and the clean condition from 3.80\% to 8.57\%. Averaged over the three seeds the per-condition rates are 8.62\% for no codec, 10.94 for A-law, 13.57 for PSTN, 9.54 for G.722, 10.18 for $\mu$-law, 11.64 for GSM and 9.11 for Opus. PSTN remains the hardest condition after the fix.
+
+\subsection{Training Augmentation for the LCNN}
+
+Table~\ref{tab:lcnn} gives the LCNN results. Each seed is compared with its own baseline, since seeds move the result by about one percentage point. All three augmented models beat their baseline, by 3.3, 5.1 and 3.0 percentage points, and the three-seed means are 13.43\% against 9.62\% EER and 0.4752 against 0.3815 min t-DCF. The augmented mean is below the corrected GMM mean on both metrics. The selected epochs were 20 of 30, 9 of 19 and 18 of 28, with 2019 dev EER 3.57, 2.75 and 1.85\%.
+
+\begin{table}[t]
+\centering
+\caption{LCNN baseline and codec-plus-masking training on 2021 LA eval. Baseline and augmented rows share the source corpus, front end, architecture and optimiser settings. EER is in percent.}
+\label{tab:lcnn}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrr}
+\toprule
+Seed & Base EER & Aug EER & Base t-DCF & Aug t-DCF\\
+\midrule
+42 & 12.93 & 9.65 & 0.4643 & 0.3968\\
+44 & 14.00 & 8.89 & 0.4938 & 0.3562\\
+45 & 13.35 & 10.31 & 0.4675 & 0.3914\\
+\midrule
+mean & 13.43 & 9.62 & 0.4752 & 0.3815\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The recipe was chosen from a short exploration with a fixed twenty-epoch budget and no access to eval: averaged over epochs 11 to 20 on the progress subset, the baseline scored 13.54\%, codec copies alone 13.49\%, masking alone 11.16\%, and the two together 9.82\% for seed 42; for seed 43 masking alone gave 14.39\% and the combination 11.06\%. Neither augmentation is reliable on its own, and the combination was kept. This is the kind of selection effect that a three-seed evaluation cannot fully undo.
+
+For this comparison, all runs are treated as having equivalent compute conditions; hardware is not included as an experimental factor. The training loss at the selected epoch is close to zero, 0.0003 for seed 42, which means the network has fitted the training set almost completely. What improves is not fit but the match between training and test distortions. Per condition, the augmented model is better in all seven: 8.88 against 10.63 for no codec, 9.89 against 12.80 for A-law, 10.68 against 15.89 for PSTN, 9.03 against 10.59 for G.722, 9.88 against 12.57 for $\mu$-law, 10.53 against 15.41 for GSM and 8.37 against 10.18 for Opus, all for seed 42.
+
+\subsection{Comparison}
+
+Table~\ref{tab:summary} puts the two experimental routes beside the ASVspoof baselines. For seed 42, the augmented LCNN has the lowest EER among our systems at 9.65\%, while the corrected GMM has the lower min t-DCF at 0.392. Their three-seed means are 9.62\% and 10.64\% EER, respectively. The corrected GMM uses fewer parameters and does not require neural-network inference.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  width=0.97\textwidth,
+  height=4.3cm,
+  bar width=8pt,
+  ymin=0, ymax=17.5,
+  ylabel={EER (\%)},
+  symbolic x coords={none,alaw,pstn,g722,ulaw,gsm,opus},
+  xtick=data,
+  enlarge x limits=0.09,
+  tick label style={font=\footnotesize},
+  label style={font=\footnotesize},
+  legend style={draw=none, fill=none, font=\footnotesize, at={(0.5,1.04)}, anchor=south, legend columns=3},
+]
+\addplot[fill=gray!18, draw=black!65,
+  legend image code/.code={\draw[fill=gray!18,draw=black!65,line width=0.3pt] (0cm,-0.07cm) rectangle (0.28cm,0.07cm);}]
+  coordinates {(none,8.62) (alaw,10.94) (pstn,13.57) (g722,9.54) (ulaw,10.18) (gsm,11.64) (opus,9.11)};
+\addplot[fill=gray!42, draw=black!65,
+  legend image code/.code={\draw[fill=gray!42,draw=black!65,line width=0.3pt] (0cm,-0.07cm) rectangle (0.28cm,0.07cm);}]
+  coordinates {(none,11.27) (alaw,13.03) (pstn,15.76) (g722,11.32) (ulaw,12.89) (gsm,14.87) (opus,10.95)};
+\addplot[fill=gray!66, draw=black!65,
+  legend image code/.code={\draw[fill=gray!66,draw=black!65,line width=0.3pt] (0cm,-0.07cm) rectangle (0.28cm,0.07cm);}]
+  coordinates {(none,8.67) (alaw,9.53) (pstn,10.43) (g722,8.88) (ulaw,9.59) (gsm,10.64) (opus,8.32)};
+\legend{GMM 4 kHz + CMVN, LCNN baseline, LCNN + augmentation}
+\end{axis}
+\end{tikzpicture}
+\caption{Per-condition EER on 2021 LA eval, averaged over three seeds. Every system is trained on 2019 LA only.}
+\label{fig:channel}
+\end{figure*}
+
+Fig.~\ref{fig:channel} breaks the comparison down by condition. Augmentation lowers the LCNN EER in every condition, with the largest reductions on PSTN and GSM. The corrected GMM is slightly better than the augmented LCNN on clean audio, while the augmented LCNN is better on the six codec conditions. This difference suggests that score fusion is worth testing, but no fusion result is reported here.
+
+\begin{table}[t]
+\centering
+\caption{Summary on ASVspoof 2021 LA eval. Baseline scores are recomputed from the released ASVspoof score files; our results use seed 42. EER is in percent.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrr}
+\toprule
+System & EER & t-DCF\\
+\midrule
+\multicolumn{3}{l}{\textit{ASVspoof baselines}}\\
+LFCC-GMM & 19.30 & 0.576\\
+CQCC-GMM & 15.62 & 0.497\\
+LFCC-LCNN & 9.26 & 0.345\\
+RawNet2 & 9.50 & 0.426\\
+\midrule
+\multicolumn{3}{l}{\textit{Our systems}}\\
+GMM & 33.52 & 0.888\\
+GMM, 4 kHz + CMVN & 10.77 & 0.392\\
+LCNN & 12.93 & 0.464\\
+LCNN + augmentation & 9.65 & 0.397\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two metrics do not always rank the same systems. On seed 42 the corrected GMM has a lower min t-DCF than the augmented LCNN but a higher EER, and the two orderings come from different operating points on the same score distributions. Reporting only one of them would overstate one of the two models, which is why both appear in every table.
+
+\section{Limitations}
+
+The first limitation concerns selection. The front-end variants were compared on 2021 eval while the study was being designed, so the GMM ablation is not a blind held-out test of that design choice. The LCNN recipe and checkpoints were selected with the separate progress subset. A strictly independent estimate of the full study would still need a new evaluation set that did not influence any design decision.
+
+The second limitation is the seed budget. Three runs per configuration support descriptive statements about variability, not significance tests. Apart from the augmentation recipe, the LCNN runs used the same implementation and optimiser settings. The analysis assumes equivalent compute conditions across runs and does not test hardware as a separate factor. We therefore interpret the cross-seed averages descriptively.
+
+The third limitation concerns thresholds. Carrying the 2019 dev threshold to 2021 gives false rejection rates of 17.94, 18.01 and 16.87\% and false acceptance rates of 7.50, 7.29 and 7.76\% for the three corrected GMM seeds, so the two error types are not balanced in deployment. EER and min t-DCF avoid fixing a threshold, but a deployed system still needs one calibrated on target conditions.
+
+\section{Conclusion and Future Work}
+
+The experiments support three conclusions. First, near-zero development EER does not predict performance on coded telephone audio, and a larger GMM mixture does not change that: the best of the nine mixture sizes stays above 20\% EER on 2021 eval. Second, placing the LFCC filters on the true 0-4 kHz band and adding per-utterance normalisation reduces the seed-42 GMM EER from 33.5\% to 10.8\%, although clean-condition accuracy becomes worse. Third, codec copies and feature masking reduce the three-seed LCNN mean from 13.4\% to 9.6\% EER. The augmented LCNN is more accurate by EER, while the corrected GMM is competitive in min t-DCF and uses fewer parameters.
+
+Future work can test score fusion between the corrected GMM and augmented LCNN and evaluate both systems on a new held-out set containing unseen synthesisers and recording conditions. Deployment would also require threshold calibration on target conditions. These steps would test whether the observed codec robustness transfers beyond ASVspoof 2021 LA.
+
+\section{Data}
+
+The datasets are public and were used as released by the challenge organisers. ASVspoof 2019 LA provides the training and development partitions, with audio distributed by the University of Edinburgh DataShare. ASVspoof 2021 LA provides the evaluation audio, distributed by Zenodo. The official evaluation keys and the evaluation package are released by the ASVspoof 2021 organisers~\cite{asvspoof2021code}. No additional data were collected for this study. Both datasets use the logical-access protocol and 16 kHz audio described in Section~III.
+
+\begin{thebibliography}{99}
+
+\bibitem{li2024survey}
+M. Li, Y. Ahmadiadli, and X.-P. Zhang, ``A survey on speech deepfake detection,'' arXiv preprint arXiv:2404.13914, 2024.
+
+\bibitem{muller2022generalize}
+N. M. M\"uller, P. Czempin, F. Dieckmann, A. Froghyar, and K. B\"ottinger, ``Does audio deepfake detection generalize?'' in \emph{Proc. Interspeech}, 2022, pp. 2783-2787.
+
+\bibitem{asvspoof2021}
+J. Yamagishi \emph{et al.}, ``ASVspoof 2021: Accelerating progress in spoofed and deepfake speech detection,'' in \emph{Proc. ASVspoof Workshop}, 2021.
+
+\bibitem{wang2020asvspoof}
+X. Wang \emph{et al.}, ``ASVspoof 2019: A large-scale public database of synthesized, converted and replayed speech,'' \emph{Computer Speech and Language}, vol. 64, 2020.
+
+\bibitem{todisco2019asvspoof}
+M. Todisco \emph{et al.}, ``ASVspoof 2019: Future horizons in spoofed and fake audio detection,'' in \emph{Proc. Interspeech}, 2019, pp. 1008-1012.
+
+\bibitem{delgado2021plan}
+H. Delgado \emph{et al.}, ``ASVspoof 2021 evaluation plan,'' ASVspoof Challenge, 2021.
+
+\bibitem{kinnunen2020tdcf}
+T. Kinnunen \emph{et al.}, ``t-DCF: A detection cost function for the tandem assessment of spoofing countermeasures and automatic speaker verification,'' in \emph{Proc. Odyssey}, 2020.
+
+\bibitem{lavrentyeva2019stc}
+G. Lavrentyeva, S. Novoselov, A. Tseren, M. Volkova, A. Gorlanov, and A. Kozlov, ``STC antispoofing systems for the ASVspoof 2019 challenge,'' in \emph{Proc. Interspeech}, 2019, pp. 1033-1037.
+
+\bibitem{tak2021rawnet2}
+H. Tak, J. Patino, M. Todisco, A. Nautsch, N. Evans, and A. Larcher, ``End-to-end anti-spoofing with RawNet2,'' in \emph{Proc. ICASSP}, 2021, pp. 6369-6373.
+
+\bibitem{jung2022aasist}
+J.-w. Jung \emph{et al.}, ``AASIST: Audio anti-spoofing using integrated spectro-temporal graph attention networks,'' in \emph{Proc. ICASSP}, 2022.
+
+\bibitem{asvspoof2021code}
+ASVspoof Challenge, ``ASVspoof 2021 evaluation package and baseline countermeasures,'' GitHub repository, 2021. [Online]. Available: \url{https://github.com/asvspoof-challenge/2021}
+
+\end{thebibliography}
+
+\end{document}
